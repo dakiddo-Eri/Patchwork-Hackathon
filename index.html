@@ -144,8 +144,8 @@
         .hero {
             padding: 72px 0 64px;
             display: grid;
-            grid-template-columns: 1.25fr 0.95fr;
-            gap: 40px;
+            grid-template-columns: minmax(0, 760px);
+            justify-content: center;
             align-items: center;
         }
 
@@ -185,106 +185,6 @@
             display: flex;
             gap: 14px;
             flex-wrap: wrap;
-        }
-
-        /*hackatime card*/
-        .sync-card {
-            background: var(--surface);
-            border: 2px solid var(--text);
-            border-radius: var(--radius);
-            padding: 26px;
-            box-shadow: 6px 6px 0 var(--text);
-        }
-
-        .sync-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-
-        .sync-header h3 {
-            font-size: 1.15rem;
-            font-weight: 800;
-        }
-
-        .status-dot {
-            font-size: 0.78rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .status-dot.connected {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .input-group label {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .input-group input {
-            padding: 10px 12px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            background: var(--bg);
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--hc-blue);
-        }
-
-        .hackatime-stats {
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 2px dashed var(--border);
-            display: none;
-        }
-
-        .hackatime-stats.visible {
-            display: block;
-        }
-
-        .stat-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            text-align: center;
-        }
-
-        .stat-box {
-            background: var(--surface-alt);
-            padding: 10px 6px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .stat-val {
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: var(--hc-red);
-        }
-
-        .stat-lbl {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--muted);
-            text-transform: uppercase;
         }
 
         /*sections*/
@@ -714,7 +614,7 @@
     </header>
 
     <main class="container">
-        <!--hero + hackatime-->
+        <!--hero-->
         <div class="hero">
             <div>
                 <span class="eyebrow">📍 [location placeholder] • [date placeholder, 2026]</span>
@@ -727,43 +627,6 @@
                     <a href="#schedule" class="btn btn-secondary">View Schedule</a>
                 </div>
             </div>
-
-            <aside class="sync-card" aria-label="Sync Hackatime">
-                <div class="sync-header">
-                    <h3>Sync Hack Club Hackatime</h3>
-                    <span id="syncStatus" class="status-dot">Not Synced</span>
-                </div>
-                <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 14px;">
-                    Link your Hackatime account to verify the coding hours for your project.
-                </p>
-                <div class="input-group">
-                    <label for="slackHandle">Hack Club Slack ID / Username</label>
-                    <input id="slackHandle" type="text" placeholder="@builder_placeholder" />
-                </div>
-                <div class="input-group">
-                    <label for="apiKey">Hackatime API key</label>
-                    <input id="apiKey" type="password" placeholder="hc_hackatime_xxxxxxxxxxxxx" />
-                </div>
-                <button class="btn btn-green" style="width: 100%;" onclick="syncHackatime()">
-                    Sync Hackatime Hours
-                </button>
-
-                <div id="hackatimeStats" class="hackatime-stats">
-                    <div style="font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;">
-                        Synced Profile: <span id="syncedUser">@builder_placeholder</span>
-                    </div>
-                    <div class="stat-row">
-                        <div class="stat-box">
-                            <div class="stat-val" id="statHours">14h 22m</div>
-                            <div class="stat-lbl">Patch Time</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-val">Verified</div>
-                            <div class="stat-lbl">HCB Check</div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
         </div>
 
         <!--concept section-->
@@ -912,7 +775,7 @@
 
     <footer>
         <div class="container">
-            <p><strong>Patchwork Hackathon</strong> • A Hack Club Program • Powered by HCB &amp; Hackatime</p>
+            <p><strong>Patchwork Hackathon</strong> • A Hack Club Program • Powered by HCB</p>
             <p style="margin-top: 4px; font-size: 0.82rem;">Designed by Nguyen V. Ngo</p>
         </div>
     </footer>
@@ -986,9 +849,11 @@
     </div>
 
     <script>
-        // Set window.PATCHWORK_AUTH in a hosting script before this page's script:
-        // { clientId: "...", authorizationEndpoint: "https://auth.hackclub.com/oauth/authorize" }
-        const hackClubAuth = window.PATCHWORK_AUTH || {};
+        const hackClubAuth = window.PATCHWORK_AUTH || {
+            clientId: "441da275b3bcf049c4214123d9db5639",
+            redirectUri: "https://dakiddo-eri.github.io/Patchwork-Hackathon/",
+            authorizationEndpoint: "https://auth.hackclub.com/oauth/authorize",
+        };
         const patchColors = ["#fecdd3", "#fed7aa", "#fef08a", "#bbf7d0", "#bfdbfe", "#e9d5ff"];
 
         const starterPatches = [
@@ -1195,21 +1060,6 @@
                 button.textContent = "Sign in with Hack Club";
                 button.onclick = () => openAuthModal();
             }
-        }
-
-        function syncHackatime() {
-            const handle = document.getElementById("slackHandle").value.trim();
-            const apiKey = document.getElementById("apiKey").value.trim();
-
-            if (!handle || !apiKey) {
-                alert("Enter a Slack username and API key.");
-                return;
-            }
-
-            document.getElementById("syncedUser").textContent = handle;
-            document.getElementById("syncStatus").textContent = "Synced";
-            document.getElementById("syncStatus").classList.add("connected");
-            document.getElementById("hackatimeStats").classList.add("visible");
         }
 
         const oauthParams = new URLSearchParams(window.location.search);
