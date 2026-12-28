@@ -655,7 +655,7 @@
                     <span class="step-num" style="background: var(--hc-blue); color: #fff;">03 • Live Quilt Stitch</span>
                     <h3>Patch the World</h3>
                     <p>
-                        Submit your project before the freeze on Day 2. Our site automatically stitches every submission from around the world into one giant interactive piece!
+                        Submit your project before the freeze on Day 2. Our site automatically stitches every submission from around the world into one giant interactive piece! 
                     </p>
                 </article>
             </div>
@@ -682,10 +682,10 @@
                         <span class="grand-badge">Finals • Sacramento, California</span>
                         <h2>The Grand Patches</h2>
                         <p>
-                            The <strong>top 15 project teams</strong> from around the world get flown out to <strong>Sacramento, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new.
+                            The <strong>top 15 project teams</strong> from around the world get flown out to <strong>Sacramento, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new. Also you get to meet, idk, Nguyen?
                         </p>
                         <p style="margin-bottom: 0;">
-                            Compete for the Top 15 showcase judged by guest builders, then demo your project live in front of top engineers, tech leaders, and founders.
+                            Compete for the Top 15 showcase judged by guest Hack Clubbers, then demo your project live in front of top engineers, tech leaders, and founders.
                         </p>
                     </div>
 
@@ -754,7 +754,7 @@
                         <h3>Security &amp; Venue</h3>
                         <ul>
                             <li>Host in a safe, verified venue (a school or library first, rented space as a last resort).</li>
-                            <li>Gate the venue after check-in closes; require staff badges and daily-swapped participant wristbands. (Allow people in if they are only 5–10 minutes late.)</li>
+                            <li>Gate the venue after check-in closes; require staff badges and daily-swapped participant wristbands. (Allow people in if they are only 5 to 10 minutes late.)</li>
                             <li>Take an evening group photo on Day 1 to verify attendance and prevent fraud.</li>
                             <li>Run a full security sweep at the end of both days, lock supplies, and secure lost &amp; found items.</li>
                         </ul>
@@ -780,18 +780,18 @@
         </div>
     </footer>
 
-    <!--project detail menu-->
+    <!--project details for submit-->
     <div id="patchModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'patchModal')">
         <div class="modal" onclick="event.stopPropagation()">
             <div class="modal-head">
-                <h3 id="modalTitle">Project Patch</h3>
+                <h3 id="modalTitle">Project Details</h3>
                 <button class="close-btn" onclick="closeModal('patchModal')" aria-label="Close project menu">&times;</button>
             </div>
             <div id="modalContent"></div>
         </div>
     </div>
 
-    <!--project submission menu-->
+    <!--project submit thing-->
     <div id="submitModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'submitModal')">
         <div class="modal" onclick="event.stopPropagation()">
             <div class="modal-head">
@@ -825,7 +825,7 @@
         </div>
     </div>
 
-    <!--Hack Club account menu-->
+    <!--hc account menu-->
     <div id="authModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'authModal')">
         <div class="modal" onclick="event.stopPropagation()">
             <div class="modal-head">
@@ -833,17 +833,12 @@
                 <button class="close-btn" onclick="closeModal('authModal')" aria-label="Close sign-in menu">&times;</button>
             </div>
             <p style="color: var(--muted); margin-bottom: 14px;">
-                Connect a Hack Club identity to submit and manage your project patches.
+                Connect a Hack Club identity to submit and manage your project.
             </p>
             <form id="authForm" class="form-grid">
-                <label>Hack Club account email
-                    <input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="builder@example.com" />
-                </label>
                 <button class="btn btn-primary" type="submit">Continue with Hack Club</button>
-                <button class="btn btn-secondary" type="button" onclick="continueWithDemoAccount()">Try a demo account</button>
             </form>
-            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 12px;">
-                Production OAuth requires a Hack Club OAuth client ID and secure server-side code exchange.
+            <p id="authMessage" role="status" aria-live="polite" hidden style="font-size: 0.875rem; color: var(--muted); margin-top: 12px;">
             </p>
         </div>
     </div>
@@ -883,7 +878,7 @@
         ];
 
         let patches = loadPatches();
-        let account = loadAccount();
+        let account = null;
 
         function loadPatches() {
             try {
@@ -891,14 +886,6 @@
                 return Array.isArray(saved) ? saved : [...starterPatches];
             } catch (error) {
                 return [...starterPatches];
-            }
-        }
-
-        function loadAccount() {
-            try {
-                return JSON.parse(localStorage.getItem("patchworkAccount") || "null");
-            } catch (error) {
-                return null;
             }
         }
 
@@ -981,6 +968,7 @@
         }
 
         function openAuthModal() {
+            document.getElementById("authMessage").hidden = true;
             document.getElementById("authModal").classList.add("open");
         }
 
@@ -994,6 +982,11 @@
 
         document.getElementById("projectForm").addEventListener("submit", event => {
             event.preventDefault();
+            if (!account) {
+                openAuthModal();
+                return;
+            }
+
             const data = new FormData(event.currentTarget);
             const patch = {
                 id: `patch-${Date.now()}`,
@@ -1018,60 +1011,60 @@
 
         document.getElementById("authForm").addEventListener("submit", event => {
             event.preventDefault();
+            document.getElementById("authMessage").hidden = true;
 
-            if (hackClubAuth.clientId) {
-                const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-                sessionStorage.setItem("patchworkOAuthState", state);
-
-                const redirectUri = hackClubAuth.redirectUri || window.location.href.split("?")[0].split("#")[0];
-                const endpoint = hackClubAuth.authorizationEndpoint || "https://auth.hackclub.com/oauth/authorize";
-                const params = new URLSearchParams({
-                    response_type: "code",
-                    client_id: hackClubAuth.clientId,
-                    redirect_uri: redirectUri,
-                    state,
-                    scope: hackClubAuth.scope || "openid profile email"
-                });
-
-                window.location.assign(`${endpoint}?${params.toString()}`);
+            if (!hackClubAuth.clientId) {
+                showAuthError();
                 return;
             }
 
-            const email = new FormData(event.currentTarget).get("email").trim();
-            completeAccount(email);
+            const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+            sessionStorage.setItem("patchworkOAuthState", state);
+
+            const redirectUri = hackClubAuth.redirectUri || window.location.href.split("?")[0].split("#")[0];
+            const endpoint = hackClubAuth.authorizationEndpoint || "https://auth.hackclub.com/oauth/authorize";
+            const params = new URLSearchParams({
+                response_type: "code",
+                client_id: hackClubAuth.clientId,
+                redirect_uri: redirectUri,
+                state,
+                scope: hackClubAuth.scope || "openid profile email"
+            });
+
+            window.location.assign(`${endpoint}?${params.toString()}`);
         });
 
-        function completeAccount(email) {
-            account = { email: email.toLowerCase(), provider: "Hack Club identity" };
-            localStorage.setItem("patchworkAccount", JSON.stringify(account));
-            updateAccountButton();
-            closeModal("authModal");
+        function showAuthError() {
+            const message = document.getElementById("authMessage");
+            message.textContent = "Couldn't sign in to Hack Club. Please try again later.";
+            message.hidden = false;
+            document.getElementById("authModal").classList.add("open");
         }
 
-        function continueWithDemoAccount() {
-            completeAccount("demo@hackclub.com");
+        function handleAuthCallback() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.has("code") && !params.has("error")) return;
+
+            sessionStorage.removeItem("patchworkOAuthState");
+
+            params.delete("code");
+            params.delete("error");
+            params.delete("error_description");
+            params.delete("state");
+            const query = params.toString();
+            const cleanUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+            window.history.replaceState(null, "", cleanUrl);
+
+            showAuthError();
         }
 
         function updateAccountButton() {
             const button = document.getElementById("authButton");
-            if (account) {
-                button.textContent = `${account.email} • Signed in`;
-                button.onclick = () => openAuthModal();
-            } else {
-                button.textContent = "Sign in with Hack Club";
-                button.onclick = () => openAuthModal();
-            }
+            button.textContent = "Sign in with Hack Club";
+            button.onclick = () => openAuthModal();
         }
 
-        const oauthParams = new URLSearchParams(window.location.search);
-        const returnedState = oauthParams.get("state");
-        const savedState = sessionStorage.getItem("patchworkOAuthState");
-        if (oauthParams.get("code") && returnedState && returnedState === savedState && !account) {
-            completeAccount(oauthParams.get("email") || "verified-member@hackclub.com");
-            sessionStorage.removeItem("patchworkOAuthState");
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
-
+        handleAuthCallback();
         updateAccountButton();
         renderQuilt();
     </script>
