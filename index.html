@@ -91,11 +91,14 @@
 
         .nav-links {
             display: flex;
+            align-items: center;
             gap: 22px;
             font-size: 0.92rem;
             font-weight: 600;
             color: var(--muted);
             flex-wrap: wrap;
+            position: relative;
+            top: 2px;
         }
 
         .nav-links a:hover {
@@ -319,7 +322,7 @@
             border: 2px solid var(--text);
             border-radius: var(--radius);
             padding: 24px;
-            position: releative;
+            position: relative;
         }
 
         .patch-card::after {
@@ -363,29 +366,120 @@
 
         .quilt-grid {
             display: grid;
-            grid-template-columns: repeat(autp-fill, minmax(210px, 1fr));
-            gap: 14px;
-            background: var(--surface-alt);
+            grid-template-columns: repeat(6, 1fr);
+            gap: 7px;
+            background: #3f352f;
             padding: 18px;
-            border: 2px solid var(--text);
+            border: 3px solid var(--text);
             border-radius: var(--radius);
+            overflow: hidden;
         }
 
-        .quilt-tile{
-            border: 2px dashed var(--text);
-            border-radius: 10px;
-            padding: 16px;
+        .quilt-tile {
+            border: 2px dashed rgba(28, 25, 23, 0.75);
+            border-radius: 3px 18px 3px 18px;
+            padding: 12px;
             cursor: pointer;
-            transition: transform 0.15s ease;
+            transition: transform 0.15s ease, filter 0.15s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 175px;
+            min-height: 155px;
             position: relative;
+            box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.25), 2px 2px 0 rgba(28, 25, 23, 0.55);
+        }
+
+        .quilt-tile:nth-child(odd) {
+            border-radius: 18px 3px 18px 3px;
+            transform: translateY(4px);
         }
 
         .quilt-tile:hover {
-            transform: scale(1.02);
+            transform: translateY(-3px) scale(1.025);
+            filter: brightness(1.04);
+            z-index: 2;
+        }
+
+        .quilt-tile::after {
+            content: "✦";
+            position: absolute;
+            right: 8px;
+            bottom: 6px;
+            opacity: 0.35;
+            font-size: 0.8rem;
+        }
+
+        .quilt-count {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .form-grid label {
+            display: grid;
+            gap: 5px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .form-grid input,
+        .form-grid textarea,
+        .form-grid select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font: inherit;
+            background: var(--bg);
+        }
+
+        .form-grid textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .project-meta span {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .account-button {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 820px) {
+            .quilt-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .quilt-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         .tile-img-placeholder {
@@ -614,6 +708,7 @@
                 <a href="#grand-patches">Grand Patches</a>
                 <a href="#schedule">Schedule</a>
                 <a href="#procedures">Organizer Rules</a>
+                <button id="authButton" class="btn btn-secondary account-button" type="button" onclick="openAuthModal()">Sign in with Hack Club</button>
             </nav>
         </div>
     </header>
@@ -622,35 +717,35 @@
         <!--hero + hackatime-->
         <div class="hero">
             <div>
-                <span class="eyebrow">📍 [placeholder] • [date plcaeholder, 2026]</span>
+                <span class="eyebrow">📍 [location placeholder] • [date placeholder, 2026]</span>
                 <h1>Grab a scrap. Build a project. <span>Stitch the big quilt!</span></h1>
                 <p>
-                    At Patchwork, every team gets a physical quilt scrap with a built requirement. Make whatever you want, as long as it fulfills the requirement on the quilt scrap. All projects will be stiched together with builders worldwide.
+                    At Patchwork, every team gets a physical quilt scrap with a built requirement. Make whatever you want, as long as it fulfills the requirement on the scrap. Every submitted project becomes a patch in our worldwide quilt.
                 </p>
                 <div class="btn-group">
                     <a href="#quilt" class="btn btn-primary">Explore the Quilt</a>
-                    <a hreft="#schedule" class="btn btn-secondary">View Schedule</a>
+                    <a href="#schedule" class="btn btn-secondary">View Schedule</a>
                 </div>
             </div>
 
-            <aside class="sync-card" aria-label="Sync Hacaktime">
+            <aside class="sync-card" aria-label="Sync Hackatime">
                 <div class="sync-header">
-                    <h3>Sync Hackclub Hackatime</h3>
+                    <h3>Sync Hack Club Hackatime</h3>
                     <span id="syncStatus" class="status-dot">Not Synced</span>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 14px;">
-                    Link you Hackatime account to verify your coding hours for you project.
+                    Link your Hackatime account to verify the coding hours for your project.
                 </p>
                 <div class="input-group">
                     <label for="slackHandle">Hack Club Slack ID / Username</label>
                     <input id="slackHandle" type="text" placeholder="@builder_placeholder" />
                 </div>
                 <div class="input-group">
-                    <label for="apiKey">Hackatime API Key placveholder</label>
+                    <label for="apiKey">Hackatime API key</label>
                     <input id="apiKey" type="password" placeholder="hc_hackatime_xxxxxxxxxxxxx" />
                 </div>
                 <button class="btn btn-green" style="width: 100%;" onclick="syncHackatime()">
-                    Sync Hacaktime Hours
+                    Sync Hackatime Hours
                 </button>
 
                 <div id="hackatimeStats" class="hackatime-stats">
@@ -674,7 +769,7 @@
         <!--concept section-->
         <section id="concept">
             <div class="section-head">
-                <h2>How Patcwork Works</h2>
+                <h2>How Patchwork Works</h2>
                 <p>One small constraint / requirement per team. Thousands of projects stitched into a single world quilt.</p>
             </div>
 
@@ -690,11 +785,11 @@
                     <span class="step-num" style="background: var(--hc-green);">02 • Build &amp; Log Time</span>
                     <h3>Hack Anything</h3>
                     <p>
-                        Hardware, web apps, games, or weird CLI tools, build whatever you want while trackinng your progress with Hack Club Hackatime.
+                        Hardware, web apps, games, or weird CLI tools—build whatever you want while tracking your progress with Hack Club Hackatime.
                     </p>
                 </article>
                 <article class="patch-card">
-                    <span class="step-num" style="background: var(--hc-blue); color: #fff,">03 • Live Quilt Stitch</span>
+                    <span class="step-num" style="background: var(--hc-blue); color: #fff;">03 • Live Quilt Stitch</span>
                     <h3>Patch the World</h3>
                     <p>
                         Submit your project before the freeze on Day 2. Our site automatically stitches every submission from around the world into one giant interactive piece!
@@ -703,17 +798,18 @@
             </div>
         </section>
 
-        <!--global quilt showcase-->
+        <!--global stitched quilt-->
         <section id="quilt">
             <div class="quilt-toolbar">
                 <div class="section-head" style="margin-bottom: 0;">
-                    <h2>Live Global Quilt (placeholder)</h2>
-                    <p>Click any patch to inspect the project or add a placeholder patch.</p>
+                    <h2>Live Global Quilt</h2>
+                    <p>Each submitted project adds a stitched scrap to the shared quilt. Select any patch to open its project menu.</p>
+                    <div id="quiltCount" class="quilt-count"></div>
                 </div>
-                <button class="btn btn-primary" onclick="openAddModal()">+ Add Placeholder Patch</button>
+                <button class="btn btn-primary" type="button" onclick="openSubmitModal()">+ Ship a Project</button>
             </div>
 
-            <div id="quiltGrid" class="quilt-grid"></div>
+            <div id="quiltGrid" class="quilt-grid" aria-label="Submitted projects quilt"></div>
             </section>
 
             <!--grand patches thingy-->
@@ -723,10 +819,10 @@
                         <span class="grand-badge">Finals • Sacramento, California</span>
                         <h2>The Grand Patches</h2>
                         <p>
-                            The <strong>top 15 project teams</strong> from around the world get flown out to <strong>Sacramento, California</strong> for the Grand Patches-an invite-only follow-up hackathon where you'll level up your project or build something brand new.
+                            The <strong>top 15 project teams</strong> from around the world get flown out to <strong>Sacramento, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new.
                         </p>
                         <p style="margin-bottom: 0;">
-                            Compete for the Top 15 showcase judged by guest builders, then demo your project livein front of top engineers, tech leaders, and founders.
+                            Compete for the Top 15 showcase judged by guest builders, then demo your project live in front of top engineers, tech leaders, and founders.
                         </p>
                     </div>
 
@@ -734,7 +830,7 @@
                         <div class="grand-num">67 placeholder</div>
                         <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 8px;">Grand Patch Placeholder</div>
                         <div style="font-size: 0.85rem; color: #a8a29e; border: 1px dashed #57534e; padding:  12px; border-radius: 8px;">
-                            [image / venue / judg rostester placeholder for finals]
+                            [Image / venue / judge roster placeholder for finals]
                         </div>
                         <div style="margin-top: 12px; font-size: 0.82rem; color: var(--hc-yellow); font-weight: 700;">
                             Top 15 Teams Flown Out
@@ -744,10 +840,10 @@
             </section>
             
             <!--schedule sectin-->
-            <section id="Schedule">
+            <section id="schedule">
                 <div class="section-head">
                     <h2>Event Schedule</h2>
-                    <p>Two days of building, snacks, mission patcvhes, and the live world quilt stitch.</p>
+                    <p>Two days of building, snacks, mission patches, and the live world quilt stitch.</p>
                 </div>
 
                 <div class="schedule-grid">
@@ -758,7 +854,7 @@
                             <li><span class="time">7:30 AM</span><span>Teams + team matching for solo hackers</span></li>
                             <li><span class="time">8:00 AM</span><span>Check-in &amp; team matching close; teams receive constraint patches</span></li>
                             <li><span class="time">8:10 AM</span><span>Opening ceremony &amp; organizer speech</span></li>
-                            <li><span class="time">8:40 AM</span><span>Begin hacking + begineer workshops</span></li>
+                            <li><span class="time">8:40 AM</span><span>Begin hacking + beginner workshops</span></li>
                             <li><span class="time">9:40 AM</span><span>Pass out snacks</span></li>
                             <li><span class="time">12:50 PM</span><span>Lunch</span></li>
                             <li><span class="time">3:00 PM</span><span>Pass out snacks</span></li>
@@ -786,16 +882,347 @@
             <!--organizer section-->
             <section id="procedures">
                 <div class="section-head">
-                    <h2>Organizer Procedures &amp; Protocoles</h2>
+                    <h2>Organizer Procedures &amp; Protocols</h2>
                     <p>Required standards for City Organizers and event staff to keep every Patchwork location safe and secure.</p>
                 </div>
 
                 <div class="protocol-grid">
                     <article class="protocol-card">
                         <h3>Security &amp; Venue</h3>
+                        <ul>
+                            <li>Host in a safe, verified venue (a school or library first, rented space as a last resort).</li>
+                            <li>Gate the venue after check-in closes; require staff badges and daily-swapped participant wristbands. (Allow people in if they are only 5–10 minutes late.)</li>
+                            <li>Take an evening group photo on Day 1 to verify attendance and prevent fraud.</li>
+                            <li>Run a full security sweep at the end of both days, lock supplies, and secure lost &amp; found items.</li>
+                        </ul>
+                    </article>
+
+                    <article class="protocol-card">
+                        <h3>HCB &amp; Materials</h3>
+                        <ul>
+                            <li>All event funds run transparently through <strong>HCB</strong>.</li>
+                            <li>Spend strictly on approved event setup, food, and specified prizes unless cleared by the Lead Org (@dakiddosasu // Nguyen V. Ngo).</li>
+                            <li>Use existing venue AV/podiums or rent before buying gear. Also keep your speeches punchy and explain all rules clearly.</li>
+                            <li>Distribute swag and handouts only at the end of the day, unless a participant has a valid reason to leave early.</li>
+                        </ul>
                     </article>
                 </div>
             </section>
     </main>
+
+    <footer>
+        <div class="container">
+            <p><strong>Patchwork Hackathon</strong> • A Hack Club Program • Powered by HCB &amp; Hackatime</p>
+            <p style="margin-top: 4px; font-size: 0.82rem;">Designed by Nguyen V. Ngo</p>
+        </div>
+    </footer>
+
+    <!--project detail menu-->
+    <div id="patchModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'patchModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3 id="modalTitle">Project Patch</h3>
+                <button class="close-btn" onclick="closeModal('patchModal')" aria-label="Close project menu">&times;</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!--project submission menu-->
+    <div id="submitModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'submitModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3>Ship a project patch</h3>
+                <button class="close-btn" onclick="closeModal('submitModal')" aria-label="Close submission menu">&times;</button>
+            </div>
+            <form id="projectForm" class="form-grid">
+                <label>Project name
+                    <input name="title" required maxlength="60" placeholder="My Patchwork project" />
+                </label>
+                <label>City / location
+                    <input name="city" required maxlength="50" placeholder="Sacramento, CA" />
+                </label>
+                <label>Patch requirement
+                    <input name="requirement" required maxlength="100" placeholder="Must use audio input" />
+                </label>
+                <label>Short description
+                    <textarea name="description" required maxlength="500" placeholder="What did you build?"></textarea>
+                </label>
+                <label>Project URL
+                    <input name="projectUrl" type="url" placeholder="https://example.com" />
+                </label>
+                <label>Source code URL
+                    <input name="sourceUrl" type="url" placeholder="https://github.com/you/project" />
+                </label>
+                <label>Logged coding time
+                    <input name="hours" maxlength="20" placeholder="14h 22m" />
+                </label>
+                <button class="btn btn-primary" type="submit">Stitch project into quilt</button>
+            </form>
+        </div>
+    </div>
+
+    <!--Hack Club account menu-->
+    <div id="authModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'authModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3>Sign in with Hack Club</h3>
+                <button class="close-btn" onclick="closeModal('authModal')" aria-label="Close sign-in menu">&times;</button>
+            </div>
+            <p style="color: var(--muted); margin-bottom: 14px;">
+                Connect a Hack Club identity to submit and manage your project patches.
+            </p>
+            <form id="authForm" class="form-grid">
+                <label>Hack Club account email
+                    <input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="builder@example.com" />
+                </label>
+                <button class="btn btn-primary" type="submit">Continue with Hack Club</button>
+                <button class="btn btn-secondary" type="button" onclick="continueWithDemoAccount()">Try a demo account</button>
+            </form>
+            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 12px;">
+                Production OAuth requires a Hack Club OAuth client ID and secure server-side code exchange.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Set window.PATCHWORK_AUTH in a hosting script before this page's script:
+        // { clientId: "...", authorizationEndpoint: "https://auth.hackclub.com/oauth/authorize" }
+        const hackClubAuth = window.PATCHWORK_AUTH || {};
+        const patchColors = ["#fecdd3", "#fed7aa", "#fef08a", "#bbf7d0", "#bfdbfe", "#e9d5ff"];
+
+        const starterPatches = [
+            {
+                id: "starter-1",
+                title: "[Placeholder Project 01]",
+                city: "Sacramento, CA",
+                requirement: "Must use audio input",
+                hours: "11h 67m",
+                description: "Placeholder project built for Patchwork.",
+                projectUrl: "",
+                sourceUrl: "",
+                owner: "Patchwork Demo"
+            },
+            {
+                id: "starter-2",
+                title: "[Placeholder Project 02]",
+                city: "Toronto, Canada",
+                requirement: "One-button control",
+                hours: "15h 10m",
+                description: "Placeholder project built for Patchwork.",
+                projectUrl: "",
+                sourceUrl: "",
+                owner: "Patchwork Demo"
+            }
+        ];
+
+        let patches = loadPatches();
+        let account = loadAccount();
+
+        function loadPatches() {
+            try {
+                const saved = JSON.parse(localStorage.getItem("patchworkProjects") || "null");
+                return Array.isArray(saved) ? saved : [...starterPatches];
+            } catch (error) {
+                return [...starterPatches];
+            }
+        }
+
+        function loadAccount() {
+            try {
+                return JSON.parse(localStorage.getItem("patchworkAccount") || "null");
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function safeUrl(value) {
+            if (!value) return "";
+            try {
+                const url = new URL(value);
+                return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+            } catch (error) {
+                return "";
+            }
+        }
+
+        function renderQuilt() {
+            const grid = document.getElementById("quiltGrid");
+            grid.innerHTML = "";
+
+            patches.forEach((patch, idx) => {
+                const tile = document.createElement("button");
+                tile.type = "button";
+                tile.className = "quilt-tile";
+                tile.style.background = patchColors[idx % patchColors.length];
+                tile.setAttribute("aria-label", `Open project: ${patch.title}`);
+                tile.innerHTML = `
+                    <span>
+                        <span class="tile-img-placeholder">${escapeHtml(patch.owner || "Builder")}</span>
+                        <span class="tile-city">${escapeHtml(patch.city)} • ${escapeHtml(patch.hours || "Not logged")}</span>
+                        <span class="tile-title">${escapeHtml(patch.title)}</span>
+                    </span>
+                    <span><span class="tile-req">${escapeHtml(patch.requirement)}</span></span>
+                `;
+                tile.onclick = () => inspectPatch(patch.id);
+                grid.appendChild(tile);
+            });
+
+            document.getElementById("quiltCount").textContent = `${patches.length} ${patches.length === 1 ? "patch" : "patches"} stitched together`;
+        }
+
+        function inspectPatch(id) {
+            const patch = patches.find(item => item.id === id);
+            if (!patch) return;
+
+            const projectUrl = safeUrl(patch.projectUrl);
+            const sourceUrl = safeUrl(patch.sourceUrl);
+            document.getElementById("modalTitle").textContent = patch.title;
+            document.getElementById("modalContent").innerHTML = `
+                <div class="tile-img-placeholder" style="height: 130px; margin-bottom: 14px;">
+                    ${escapeHtml(patch.title)}
+                </div>
+                <div class="project-meta">
+                    <span>${escapeHtml(patch.city)}</span>
+                    <span>${escapeHtml(patch.hours || "Not logged")}</span>
+                    <span>By ${escapeHtml(patch.owner || "Anonymous builder")}</span>
+                </div>
+                <p><strong>Patch requirement:</strong> ${escapeHtml(patch.requirement)}</p>
+                <p style="margin-top: 10px;">${escapeHtml(patch.description)}</p>
+                <div class="project-actions">
+                    ${projectUrl ? `<a class="btn btn-primary" href="${escapeHtml(projectUrl)}" target="_blank" rel="noopener noreferrer">Open project</a>` : ""}
+                    ${sourceUrl ? `<a class="btn btn-secondary" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">View source</a>` : ""}
+                </div>
+            `;
+            document.getElementById("patchModal").classList.add("open");
+        }
+
+        function openSubmitModal() {
+            if (!account) {
+                openAuthModal();
+                return;
+            }
+            document.getElementById("submitModal").classList.add("open");
+        }
+
+        function openAuthModal() {
+            document.getElementById("authModal").classList.add("open");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        function closeModalBackdrop(event, id) {
+            if (event.target.id === id) closeModal(id);
+        }
+
+        document.getElementById("projectForm").addEventListener("submit", event => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const patch = {
+                id: `patch-${Date.now()}`,
+                title: data.get("title").trim(),
+                city: data.get("city").trim(),
+                requirement: data.get("requirement").trim(),
+                description: data.get("description").trim(),
+                projectUrl: data.get("projectUrl").trim(),
+                sourceUrl: data.get("sourceUrl").trim(),
+                hours: data.get("hours").trim(),
+                owner: account.email
+            };
+
+            patches.push(patch);
+            localStorage.setItem("patchworkProjects", JSON.stringify(patches));
+            event.currentTarget.reset();
+            closeModal("submitModal");
+            renderQuilt();
+            document.getElementById("quilt").scrollIntoView({ behavior: "smooth" });
+            inspectPatch(patch.id);
+        });
+
+        document.getElementById("authForm").addEventListener("submit", event => {
+            event.preventDefault();
+
+            if (hackClubAuth.clientId) {
+                const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+                sessionStorage.setItem("patchworkOAuthState", state);
+
+                const redirectUri = hackClubAuth.redirectUri || window.location.href.split("?")[0].split("#")[0];
+                const endpoint = hackClubAuth.authorizationEndpoint || "https://auth.hackclub.com/oauth/authorize";
+                const params = new URLSearchParams({
+                    response_type: "code",
+                    client_id: hackClubAuth.clientId,
+                    redirect_uri: redirectUri,
+                    state,
+                    scope: hackClubAuth.scope || "openid profile email"
+                });
+
+                window.location.assign(`${endpoint}?${params.toString()}`);
+                return;
+            }
+
+            const email = new FormData(event.currentTarget).get("email").trim();
+            completeAccount(email);
+        });
+
+        function completeAccount(email) {
+            account = { email: email.toLowerCase(), provider: "Hack Club identity" };
+            localStorage.setItem("patchworkAccount", JSON.stringify(account));
+            updateAccountButton();
+            closeModal("authModal");
+        }
+
+        function continueWithDemoAccount() {
+            completeAccount("demo@hackclub.com");
+        }
+
+        function updateAccountButton() {
+            const button = document.getElementById("authButton");
+            if (account) {
+                button.textContent = `${account.email} • Signed in`;
+                button.onclick = () => openAuthModal();
+            } else {
+                button.textContent = "Sign in with Hack Club";
+                button.onclick = () => openAuthModal();
+            }
+        }
+
+        function syncHackatime() {
+            const handle = document.getElementById("slackHandle").value.trim();
+            const apiKey = document.getElementById("apiKey").value.trim();
+
+            if (!handle || !apiKey) {
+                alert("Enter a Slack username and API key.");
+                return;
+            }
+
+            document.getElementById("syncedUser").textContent = handle;
+            document.getElementById("syncStatus").textContent = "Synced";
+            document.getElementById("syncStatus").classList.add("connected");
+            document.getElementById("hackatimeStats").classList.add("visible");
+        }
+
+        const oauthParams = new URLSearchParams(window.location.search);
+        const returnedState = oauthParams.get("state");
+        const savedState = sessionStorage.getItem("patchworkOAuthState");
+        if (oauthParams.get("code") && returnedState && returnedState === savedState && !account) {
+            completeAccount(oauthParams.get("email") || "verified-member@hackclub.com");
+            sessionStorage.removeItem("patchworkOAuthState");
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        updateAccountButton();
+        renderQuilt();
+    </script>
 </body>
 </html>
