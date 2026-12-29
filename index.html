@@ -898,7 +898,6 @@
     </div>
 
     <script>
-        const hackClubAuth = window.PATCHWORK_AUTH || {};
         const patchColors = ["#fecdd3", "#fed7aa", "#fef08a", "#bbf7d0", "#bfdbfe", "#e9d5ff"];
 
         const starterPatches = [
@@ -1010,7 +1009,8 @@
             document.getElementById("patchModal").classList.add("open");
         }
 
-        function openSubmitModal() {
+        async function openSubmitModal() {
+            if (!account) account = await loadAccount();
             if (!account) {
                 openAuthModal();
                 return;
@@ -1031,8 +1031,9 @@
             if (event.target.id === id) closeModal(id);
         }
 
-        document.getElementById("projectForm").addEventListener("submit", event => {
+        document.getElementById("projectForm").addEventListener("submit", async event => {
             event.preventDefault();
+            if (!account) account = await loadAccount();
             if (!account) {
                 openAuthModal();
                 return;
@@ -1060,29 +1061,64 @@
             inspectPatch(patch.id);
         });
 
-        document.getElementById("authForm").addEventListener("submit", event => {
+        document.getElementById("authForm").addEventListener("submit", async event => {
             event.preventDefault();
             document.getElementById("authMessage").hidden = true;
 
-            if (!hackClubAuth.clientId || !hackClubAuth.redirectUri ||
-                !hackClubAuth.authorizationEndpoint || !hackClubAuth.scope) {
+            try {
+                const response = await fetch("/api/auth?action=status", { cache: "no-store" });
+                if (!response.ok || !(await response.json()).enabled) {
+                    showAuthError();
+                    return;
+                }
+            } catch (error) {
                 showAuthError();
                 return;
             }
 
-            const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-            sessionStorage.setItem("patchworkOAuthState", state);
-
-            const params = new URLSearchParams({
-                response_type: "code",
-                client_id: hackClubAuth.clientId,
-                redirect_uri: hackClubAuth.redirectUri,
-                state,
-                scope: hackClubAuth.scope
-            });
-
-            window.location.assign(`${hackClubAuth.authorizationEndpoint}?${params.toString()}`);
+            window.location.assign("/api/auth?action=login");
         });
+
+        async function loadAccount() {
+            try {
+                const response = await fetch("/api/auth?action=me", {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+                if (!response.ok) {
+                    account = null;
+                    updateAccountButton();
+                    return null;
+                }
+                const result = await response.json();
+                account = result.account && typeof result.account.email === "string"
+                    ? result.account
+                    : null;
+            } catch (error) {
+                console.error("Couldn't check Hack Club sign-in status.", error);
+                account = null;
+            }
+            updateAccountButton();
+            return account;
+        }
+
+        async function signOut() {
+            try {
+                const response = await fetch("/api/auth?action=logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+                if (!response.ok) throw new Error("Sign-out request failed.");
+                account = null;
+                updateAccountButton();
+            } catch (error) {
+                console.error("Couldn't sign out of Hack Club.", error);
+                openAuthModal();
+                const message = document.getElementById("authMessage");
+                message.textContent = "Couldn't sign out. Please try again.";
+                message.hidden = false;
+            }
+        }
 
         function showAuthError() {
             const message = document.getElementById("authMessage");
@@ -1093,31 +1129,41 @@
 
         function handleAuthCallback() {
             const params = new URLSearchParams(window.location.search);
-            if (!params.has("code") && !params.has("error")) return;
-
-            sessionStorage.removeItem("patchworkOAuthState");
+            const authResult = params.get("auth");
+            if (!authResult && !params.has("code") && !params.has("error")) return;
 
             params.delete("code");
             params.delete("error");
             params.delete("error_description");
             params.delete("error_uri");
             params.delete("state");
+            params.delete("auth");
             const query = params.toString();
             const cleanUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
             window.history.replaceState(null, "", cleanUrl);
 
-            showAuthError();
+            if (authResult === "success") {
+                loadAccount();
+            } else {
+                showAuthError();
+            }
         }
 
         function updateAccountButton() {
             const button = document.getElementById("authButton");
-            button.textContent = "Sign in with Hack Club";
-            button.onclick = () => openAuthModal();
+            if (account) {
+                button.textContent = `${account.email} • Sign out`;
+                button.onclick = signOut;
+            } else {
+                button.textContent = "Sign in with Hack Club";
+                button.onclick = () => openAuthModal();
+            }
         }
 
         handleAuthCallback();
         updateAccountButton();
         renderQuilt();
+        loadAccount();
     </script>
 </body>
 </html>
