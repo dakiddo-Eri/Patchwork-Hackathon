@@ -202,6 +202,16 @@
         .side-card { padding: 20px; box-shadow: 3px 3px 0 var(--text); }
         .side-card h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 13px; font-size: 1rem; }
         .side-card h2 svg { width: 19px; height: 19px; color: var(--hc-red); }
+        .submissions-card { grid-column: 1 / -1; }
+        .submission-list { display: grid; gap: 11px; }
+        .submission-item { padding: 14px 15px; border: 1px solid var(--border); border-radius: 11px; background: #fffdfa; }
+        .submission-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+        .submission-title { margin: 0; font-size: .98rem; font-weight: 900; }
+        .submission-status { padding: 3px 8px; border-radius: 999px; background: #fff3d6; color: #8a5200; font-size: .72rem; font-weight: 850; text-transform: capitalize; }
+        .submission-status.approved { background: #e4f6ee; color: #13714f; }
+        .submission-status.rejected { background: #ffebed; color: #a91d32; }
+        .submission-meta { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+        .submission-feedback { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--hc-red); border-radius: 0 8px 8px 0; background: #fff1f2; font-size: .86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
         .check-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .86rem; }
         .check-list li { display: grid; grid-template-columns: 19px 1fr; gap: 8px; align-items: start; }
         .check-list svg { width: 17px; height: 17px; margin-top: 3px; color: #168b65; }
@@ -365,6 +375,11 @@
                     <p>You just wait! Eat some food, nom nom nom! Go out, do sum stuff with your team, do whatever till the Hackathon starts handing out awards!</p>
                 </section>
             </aside>
+            <section class="side-card submissions-card" aria-labelledby="mySubmissionsHeading">
+                <h2 id="mySubmissionsHeading">Your submissions</h2>
+                <p id="myProjectsMessage" class="hint" role="status" aria-live="polite">Loading your submissions…</p>
+                <div id="myProjects" class="submission-list"></div>
+            </section>
         </div>
     </main>
 
@@ -400,6 +415,65 @@
             }
         }
 
+        async function loadMyProjects() {
+            const message = document.getElementById("myProjectsMessage");
+            const list = document.getElementById("myProjects");
+            list.replaceChildren();
+            message.textContent = "Loading your submissions…";
+            message.hidden = false;
+
+            try {
+                const response = await fetch("/api/projects?action=mine", {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+                const result = await response.json();
+                if (!response.ok || !Array.isArray(result.projects)) {
+                    throw new Error(result.error || "Couldn’t load your submissions.");
+                }
+                if (result.projects.length === 0) {
+                    message.textContent = "No submissions yet. Your projects and reviewer notes will appear here.";
+                    return;
+                }
+
+                message.hidden = true;
+                result.projects.forEach(project => {
+                    const item = document.createElement("article");
+                    item.className = "submission-item";
+                    const heading = document.createElement("div");
+                    heading.className = "submission-title-row";
+                    const title = document.createElement("h3");
+                    title.className = "submission-title";
+                    title.textContent = project.title;
+                    const status = document.createElement("span");
+                    status.className = `submission-status ${project.status}`;
+                    status.textContent = project.status;
+                    heading.append(title, status);
+
+                    const meta = document.createElement("p");
+                    meta.className = "submission-meta";
+                    meta.textContent = `${project.city} · ${project.hours || "Hours not provided"}`;
+                    item.append(heading, meta);
+
+                    if (project.reviewNote) {
+                        const note = document.createElement("p");
+                        note.className = "submission-feedback";
+                        note.textContent = `Reviewer note: ${project.reviewNote}`;
+                        item.appendChild(note);
+                    } else if (project.status !== "pending") {
+                        const note = document.createElement("p");
+                        note.className = "submission-meta";
+                        note.textContent = "No reviewer note was left for this decision.";
+                        item.appendChild(note);
+                    }
+                    list.appendChild(item);
+                });
+            } catch (error) {
+                console.error("Couldn't load your submissions.", error);
+                message.textContent = error.message || "Couldn’t load your submissions. Please refresh and try again.";
+            }
+        }
+
         async function loadAccount() {
             try {
                 const response = await fetch("/api/auth?action=me", {
@@ -411,6 +485,7 @@
                     document.getElementById("accountLabel").textContent = `Signed in as ${result.account.email}`;
                     authCard.hidden = true;
                     layout.hidden = false;
+                    await loadMyProjects();
                     return true;
                 }
             } catch (error) {
@@ -522,6 +597,7 @@
                 screenshotPreview.removeAttribute("src");
                 fileName.hidden = true;
                 showMessage(submitMessage, "Your project was sent for review. Thanks for adding a patch!", true);
+                await loadMyProjects();
             } catch (error) {
                 showMessage(submitMessage, error.message || "Couldn’t submit your project. Please try again.");
             } finally {

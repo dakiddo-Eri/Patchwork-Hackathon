@@ -15,9 +15,13 @@ create table if not exists public.projects (
     screenshot_path text not null,
     status text not null default 'pending'
         check (status in ('pending', 'approved', 'rejected')),
+    review_note text not null default '',
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
+
+alter table public.projects
+    add column if not exists review_note text not null default '';
 
 create index if not exists projects_status_created_at_idx
     on public.projects (status, created_at desc);

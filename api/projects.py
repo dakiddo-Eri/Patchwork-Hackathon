@@ -15,7 +15,7 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 VALID_STATUSES = {"pending", "approved", "rejected", "all"}
 
 
-def public_project(row, include_owner=False):
+def public_project(row, include_owner=False, include_review_note=False):
     project = {
         "id": row["id"],
         "title": row["title"],
@@ -31,6 +31,13 @@ def public_project(row, include_owner=False):
     }
     if include_owner:
         project["ownerEmail"] = row["submitted_by_email"]
+    if include_review_note:
+        review_note = row.get("review_note")
+        if not isinstance(review_note, str):
+            raise store.StoreError(
+                503, "Supabase is missing the review-note column. Run supabase/schema.sql."
+            )
+        project["reviewNote"] = review_note
     return project
 
 
@@ -142,7 +149,28 @@ class handler(BaseHTTPRequestHandler):
                 projects = store.list_projects(status)
                 self.send_json(
                     HTTPStatus.OK,
-                    {"projects": [public_project(row, include_owner=True) for row in projects]},
+                    {
+                        "projects": [
+                            public_project(row, include_owner=True, include_review_note=True)
+                            for row in projects
+                        ]
+                    },
+                )
+                return
+
+            if action == "mine":
+                account = self.current_account()
+                if not account:
+                    return
+                projects = store.list_user_projects(account["sub"])
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "projects": [
+                            public_project(row, include_review_note=True)
+                            for row in projects
+                        ]
+                    },
                 )
                 return
 
@@ -235,6 +263,7 @@ class handler(BaseHTTPRequestHandler):
             "demoUrl": ("demo_url", 500, False),
             "repoUrl": ("repo_url", 500, True),
             "status": ("status", 10, True),
+            "reviewNote": ("review_note", 2000, False),
         }
         update = {}
         for key, value in body.items():
@@ -265,7 +294,10 @@ class handler(BaseHTTPRequestHandler):
             if not project:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "Project not found."})
                 return
-            self.send_json(HTTPStatus.OK, {"project": public_project(project)})
+            self.send_json(
+                HTTPStatus.OK,
+                {"project": public_project(project, include_review_note=True)},
+            )
         except store.StoreError as error:
             self.handle_store_error(error)
 

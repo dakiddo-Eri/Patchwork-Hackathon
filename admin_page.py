@@ -65,6 +65,7 @@ ADMIN_PAGE = """<!doctype html>
         .badge.rejected { background: #ffebed; color: #a91d32; }
         .project-meta { margin: 6px 0 0; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
         .project-description { max-width: 680px; margin: 8px 0 0; color: #49433f; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .project-feedback { max-width: 680px; margin: 9px 0 0; padding: 9px 11px; border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; background: #fff5f5; color: #49433f; font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
         .project-links { display: flex; gap: 12px; margin-top: 8px; color: #a91d32; font-size: .84rem; font-weight: 750; }
         .actions { display: flex; justify-content: end; gap: 8px; flex-wrap: wrap; }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-size: .84rem; font-weight: 800; }
@@ -92,7 +93,9 @@ ADMIN_PAGE = """<!doctype html>
         .edit-grid label { display: grid; gap: 6px; font-size: .82rem; font-weight: 800; }
         .edit-grid .wide { grid-column: 1 / -1; }
         textarea.field { min-height: 120px; resize: vertical; }
-        .modal-actions { display: flex; justify-content: end; gap: 9px; margin-top: 16px; }
+        .modal-hint { margin: 6px 0 0; color: var(--muted); font-size: .78rem; }
+        .modal-actions { display: flex; justify-content: end; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+        .review-note-field { min-height: 96px !important; }
         [hidden] { display: none !important; }
         @media (max-width: 760px) {
             .page { width: min(100% - 28px, 1180px); margin-top: 24px; }
@@ -181,9 +184,16 @@ ADMIN_PAGE = """<!doctype html>
                     <label>Demo URL<input id="editDemo" class="field" type="url" maxlength="500"></label>
                     <label class="wide">Source code URL<input id="editRepo" class="field" type="url" maxlength="500" required></label>
                     <label class="wide">Description<textarea id="editDescription" class="field" maxlength="2000" required></textarea></label>
+                    <label class="wide">Reviewer note<textarea id="editReviewNote" class="field review-note-field" maxlength="2000" placeholder="What was strong, or what should be improved?"></textarea></label>
                 </div>
+                <p class="modal-hint">Optional. This note is visible to the submitter, but not on the public quilt.</p>
                 <p id="editError" class="notice" role="status" hidden></p>
-                <div class="modal-actions"><button id="cancelEdit" class="btn" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+                <div class="modal-actions">
+                    <button id="cancelEdit" class="btn" type="button">Cancel</button>
+                    <button class="btn" type="submit">Save changes</button>
+                    <button id="rejectProject" class="btn btn-reject" type="button">Reject</button>
+                    <button id="approveProject" class="btn btn-approve" type="button">Approve</button>
+                </div>
             </form>
         </section>
     </div>
@@ -276,6 +286,14 @@ ADMIN_PAGE = """<!doctype html>
                 element("p", "project-meta", `Patch requirement: ${project.requirement}`),
                 element("p", "project-description", project.description)
             );
+            if (project.reviewNote) {
+                const feedback = element("p", "project-feedback");
+                feedback.append(
+                    element("strong", "", "Reviewer note: "),
+                    document.createTextNode(project.reviewNote)
+                );
+                main.appendChild(feedback);
+            }
             const links = element("div", "project-links");
             for (const [label, value] of [["Open demo", project.demoUrl], ["Source code", project.repoUrl]]) {
                 const href = externalUrl(value);
@@ -289,25 +307,11 @@ ADMIN_PAGE = """<!doctype html>
             main.appendChild(links);
 
             const actions = element("div", "actions");
-            const edit = element("button", "btn", "Edit");
+            const edit = element("button", "btn", "Review & edit");
             edit.type = "button";
             edit.prepend(svgIcon("edit"));
             edit.addEventListener("click", () => openEdit(project));
             actions.appendChild(edit);
-            if (project.status !== "approved") {
-                const approve = element("button", "btn btn-approve", "Approve");
-                approve.type = "button";
-                approve.prepend(svgIcon("check"));
-                approve.addEventListener("click", () => setStatus(project.id, "approved"));
-                actions.appendChild(approve);
-            }
-            if (project.status !== "rejected") {
-                const reject = element("button", "btn btn-reject", "Reject");
-                reject.type = "button";
-                reject.prepend(svgIcon("close"));
-                reject.addEventListener("click", () => setStatus(project.id, "rejected"));
-                actions.appendChild(reject);
-            }
             card.append(thumb, main, actions);
             return card;
         }
@@ -393,18 +397,6 @@ ADMIN_PAGE = """<!doctype html>
             }
         }
 
-        async function setStatus(id, status) {
-            try {
-                await request(`/api/projects?id=${encodeURIComponent(id)}`, {
-                    method: "PATCH",
-                    body: JSON.stringify({ status })
-                });
-                await loadQueue();
-            } catch (error) {
-                showNotice(error.message);
-            }
-        }
-
         function openEdit(project) {
             editingProject = project;
             $("#editName").value = project.title;
@@ -414,6 +406,7 @@ ADMIN_PAGE = """<!doctype html>
             $("#editDemo").value = project.demoUrl || "";
             $("#editRepo").value = project.repoUrl || "";
             $("#editDescription").value = project.description;
+            $("#editReviewNote").value = project.reviewNote || "";
             $("#editError").hidden = true;
             $("#editModal").classList.add("open");
             $("#editName").focus();
@@ -424,9 +417,7 @@ ADMIN_PAGE = """<!doctype html>
             editingProject = null;
         }
 
-        async function saveEdit(event) {
-            event.preventDefault();
-            if (!editingProject) return;
+        function projectUpdate(status) {
             const data = {
                 title: $("#editName").value.trim(),
                 city: $("#editCity").value.trim(),
@@ -434,12 +425,19 @@ ADMIN_PAGE = """<!doctype html>
                 hours: $("#editHours").value.trim(),
                 demoUrl: $("#editDemo").value.trim(),
                 repoUrl: $("#editRepo").value.trim(),
-                description: $("#editDescription").value.trim()
+                description: $("#editDescription").value.trim(),
+                reviewNote: $("#editReviewNote").value.trim(),
+                status
             };
+            return data;
+        }
+
+        async function saveProject(status) {
+            if (!editingProject) return;
             try {
                 await request(`/api/projects?id=${encodeURIComponent(editingProject.id)}`, {
                     method: "PATCH",
-                    body: JSON.stringify(data)
+                    body: JSON.stringify(projectUpdate(status))
                 });
                 closeEdit();
                 await loadQueue();
@@ -447,6 +445,11 @@ ADMIN_PAGE = """<!doctype html>
                 $("#editError").textContent = error.message;
                 $("#editError").hidden = false;
             }
+        }
+
+        async function saveEdit(event) {
+            event.preventDefault();
+            if (editingProject) await saveProject(editingProject.status);
         }
 
         async function initialize() {
@@ -480,6 +483,8 @@ ADMIN_PAGE = """<!doctype html>
         $("#refresh").addEventListener("click", loadQueue);
         $("#reviewerForm").addEventListener("submit", addReviewer);
         $("#editForm").addEventListener("submit", saveEdit);
+        $("#approveProject").addEventListener("click", () => saveProject("approved"));
+        $("#rejectProject").addEventListener("click", () => saveProject("rejected"));
         $("#closeEdit").addEventListener("click", closeEdit);
         $("#cancelEdit").addEventListener("click", closeEdit);
         $("#editModal").addEventListener("click", event => {

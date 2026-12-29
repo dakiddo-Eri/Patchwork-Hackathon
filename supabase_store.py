@@ -106,6 +106,18 @@ def list_projects(status=None):
     return result
 
 
+def list_user_projects(user_sub):
+    query = {
+        "select": "*",
+        "order": "created_at.desc",
+        "submitted_by_sub": f"eq.{user_sub}",
+    }
+    result = _request(f"{PROJECTS_TABLE}?{urllib.parse.urlencode(query)}")
+    if not isinstance(result, list):
+        raise StoreError(502, "Project storage returned an invalid project list.")
+    return result
+
+
 def insert_project(project):
     result = _request(
         PROJECTS_TABLE,
