@@ -883,7 +883,9 @@
         function loadPatches() {
             try {
                 const saved = JSON.parse(localStorage.getItem("patchworkProjects") || "null");
-                return Array.isArray(saved) ? saved : [...starterPatches];
+                return Array.isArray(saved)
+                    ? saved.filter(patch => patch && typeof patch === "object")
+                    : [...starterPatches];
             } catch (error) {
                 return [...starterPatches];
             }
@@ -1050,6 +1052,7 @@
             params.delete("code");
             params.delete("error");
             params.delete("error_description");
+            params.delete("error_uri");
             params.delete("state");
             const query = params.toString();
             const cleanUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
