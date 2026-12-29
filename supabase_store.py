@@ -34,6 +34,28 @@ def _request(path, method="GET", data=None, content_type="application/json", pre
     if not base_url or not service_key:
         raise StoreError(503, "Project storage is not configured.")
 
+    try:
+        parsed_url = urllib.parse.urlsplit(base_url)
+        local_http = parsed_url.scheme == "http" and parsed_url.hostname in {
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        }
+    except ValueError as error:
+        raise StoreError(503, "Project storage URL is invalid. Use the Supabase project URL.") from error
+
+    if (
+        not (parsed_url.scheme == "https" or local_http)
+        or not parsed_url.netloc
+        or parsed_url.path not in ("", "/")
+        or parsed_url.query
+        or parsed_url.fragment
+        or any(character.isspace() or ord(character) < 32 for character in base_url)
+    ):
+        raise StoreError(503, "Project storage URL is invalid. Use the Supabase project URL.")
+    if any(character.isspace() or ord(character) < 32 for character in service_key):
+        raise StoreError(503, "Project storage key must be a single-line value.")
+
     headers = {
         "apikey": service_key,
         "Authorization": f"Bearer {service_key}",
@@ -46,10 +68,10 @@ def _request(path, method="GET", data=None, content_type="application/json", pre
     if prefer:
         headers["Prefer"] = prefer
 
-    request = urllib.request.Request(
-        f"{base_url}{path}", data=body, headers=headers, method=method
-    )
     try:
+        request = urllib.request.Request(
+            f"{base_url}{path}", data=body, headers=headers, method=method
+        )
         with urllib.request.urlopen(request, timeout=15) as response:
             content = response.read()
     except urllib.error.HTTPError as error:
@@ -59,6 +81,9 @@ def _request(path, method="GET", data=None, content_type="application/json", pre
     except urllib.error.URLError as error:
         print(f"Supabase request failed: {type(error.reason).__name__}")
         raise StoreError(502, "Project storage is unavailable.") from error
+    except (TypeError, ValueError, UnicodeError) as error:
+        print(f"Supabase request configuration is invalid: {type(error).__name__}")
+        raise StoreError(503, "Project storage configuration is invalid.") from error
 
     if not content:
         return None
