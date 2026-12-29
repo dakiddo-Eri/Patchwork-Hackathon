@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Patchwork - A Global Hackathon</title>
     <style>
+        @font-face {
+            font-family: "Phantom Sans";
+            src: url("https://hackclub.com/_next/static/immutable/media/PhantomSans0_8_Bold-s.17xntlv48npy8.ttf") format("truetype");
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+        }
+
         :root {
             --bg: #fdfbf7;
             --surface: #ffffff;
@@ -33,12 +41,18 @@
         }
 
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             line-height: 1.6;
-            background-image: radial-gradient(#d6cfc2 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-image:
+            /* pic */
+                url("background.png"),
+                radial-gradient(#d6cfc2 1px, transparent 1px);
+            background-size: cover, 24px 24px;
+            background-position: center, 0 0;
+            background-repeat: no-repeat, repeat;
+            background-attachment: fixed, scroll;
         }
 
         a {
@@ -80,6 +94,19 @@
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .brand-name {
+            font-size: 1.45rem;
+            font-family: "Phantom Sans", sans-serif;
+            font-weight: 700;
         }
 
         .brand-pill {
@@ -169,6 +196,7 @@
 
         .hero h1 {
             font-size: clamp(2.5rem, 5vw, 3.85rem);
+            font-family: "Phantom Sans", sans-serif;
             font-weight: 900;
             line-height: 1.06;
             letter-spacing: -0.03em;
@@ -619,9 +647,15 @@
     <!--navigation or smthing idk man-->
     <header>
         <div class="container nav">
-            <a href="#" class="brand-text">
-                Patchwork <span class="brand-pill">A cool Hackathon! :3</span>
-            </a>
+                <img
+                src="logo.png"
+                alt="Patchwork Logo"
+                class="brand-logo"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                />
+                <span style="display:none; width:32px; height:32px; background:var(--hc-yellow); border:2px dashed var(--text); border-radius:6px; align-items:center; justify-content:center; font-size:0.9rem;"></span>
+                <span class="brand-name">Patchwork Hackathon</span>
+                <span class="brand-pill">A cool Hackathon! :3</span>
             <nav class="nav-links">
                 <a href="#concept">Concept</a>
                 <a href="#quilt">Global Quilt</a>
@@ -637,10 +671,10 @@
         <!--hero-->
         <div class="hero">
             <div>
-                <span class="eyebrow"> 17 July & 18 July, 2026 (not confirmed)</span>
+                <span class="eyebrow"> 10 July & 11 July, 2026 (not confirmed)</span>
                 <h1>Grab a scrap. Build a project. <span>Stitch the big quilt!</span></h1>
                 <p>
-                    At the Patchwork Hackathon, every team gets a physical piece of quilt, printed on that piece of quilt are reqiurements you have to fulfill (e.g. use github api, add audio ouput). You and your team make whatever they want! It just has to fullfill your requirement! Every submitted project gets showcased on the website. Top 15 project teams gets sent to Sacramento, California on a paid-for flight + hotel!
+                    At the Patchwork Hackathon, every team gets a physical piece of quilt, printed on that piece of quilt are reqiurements you have to fulfill (e.g. use github api, add audio ouput). You and your team make whatever they want! It just has to fullfill your requirement! Every submitted project gets showcased on the website. Top 10 project team pairs gets sent to Elk Grove, California on a paid-for flight + hotel!
                 </p>
                 <div class="btn-group">
                     <a href="#quilt" class="btn btn-primary">Explore the Quilt</a>
@@ -702,10 +736,10 @@
                         <span class="grand-badge">Finals • Sacramento, California</span>
                         <h2>The Grand Patches</h2>
                         <p>
-                            The <strong>top 15 project teams</strong> from around the world get flown out to <strong>Sacramento, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new. Also you get to meet, idk, Nguyen? Quilt will also be sewn together representing top projects into a blanket! Top project teams gets to pick what is put on that quilt. (Top projects are different than the top 15 project teams)
+                            The <strong>top 5 project team pairs</strong> from around the world get flown out to <strong>Elk Grove, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new. Also you get to meet, idk, Nguyen? Quilt will also be sewn together representing top projects into a blanket! Top project teams gets to pick what is put on that quilt. (Top projects are different than the top 5 project team pairs)
                         </p>
                         <p style="margin-bottom: 0;">
-                            Compete for the Top 15 showcase judged by guest Hack Clubbers, then demo your project live in front of top engineers, tech leaders, and founders.
+                            Compete for the Top 10 Project showcase judged by guest Hack Clubbers, then demo your project live in front of top engineers, tech leaders, and founders.
                         </p>
                     </div>
 
