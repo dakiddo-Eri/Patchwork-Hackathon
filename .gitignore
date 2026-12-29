@@ -1,3 +1,4 @@
 .env
 .env.example
 dev_server.py
+SUPABASE_SETUP.md

@@ -22,6 +22,7 @@ DEFAULT_SCOPE = "openid email profile verification_status slack_id"
 SESSION_COOKIE = "patchwork_session"
 STATE_COOKIE = "patchwork_oauth_state"
 SESSION_MAX_AGE = 60 * 60 * 24 * 7
+OWNER_EMAIL = "dakiddosasu@gmail.com"
 
 
 def _load_env_file():
@@ -58,8 +59,10 @@ def read_cookie(handler, name):
     return morsel.value if morsel else None
 
 
-def cookie_header(name, value, max_age, secure):
-    parts = [f"{name}={value}", "Path=/api/auth", "HttpOnly", "SameSite=Lax"]
+def cookie_header(name, value, max_age, secure, path=None):
+    if path is None:
+        path = "/" if name == SESSION_COOKIE else "/api/auth"
+    parts = [f"{name}={value}", f"Path={path}", "HttpOnly", "SameSite=Lax"]
     if max_age is not None:
         parts.append(f"Max-Age={max_age}")
     if secure:
@@ -99,11 +102,33 @@ def decode_session(value, secret):
     except (binascii.Error, UnicodeDecodeError, ValueError, json.JSONDecodeError):
         return None
 
-    if not isinstance(payload, dict) or payload.get("exp", 0) < time.time():
+    if not isinstance(payload, dict):
         return None
-    if not isinstance(payload.get("email"), str) or not isinstance(payload.get("sub"), str):
+    expiry = payload.get("exp")
+    if not isinstance(expiry, (int, float)) or isinstance(expiry, bool) or expiry < time.time():
+        return None
+    if (
+        not isinstance(payload.get("email"), str)
+        or not payload["email"]
+        or not isinstance(payload.get("sub"), str)
+        or not payload["sub"]
+    ):
         return None
     return payload
+
+
+def get_session_account(handler):
+    secret = get_config()["session_secret"]
+    if not secret:
+        return None
+    return decode_session(read_cookie(handler, SESSION_COOKIE), secret)
+
+
+def is_owner(account):
+    email = account.get("email", "")
+    return isinstance(email, str) and hmac.compare_digest(
+        email.strip().casefold(), OWNER_EMAIL.casefold()
+    )
 
 
 def get_config():
@@ -121,6 +146,8 @@ def get_config():
         "token_endpoint": get("PATCHWORK_AUTH_TOKEN_ENDPOINT", TOKEN_ENDPOINT),
         "userinfo_endpoint": get("PATCHWORK_AUTH_USERINFO_ENDPOINT", USERINFO_ENDPOINT),
         "scope": get("PATCHWORK_AUTH_SCOPE", DEFAULT_SCOPE),
+        "supabase_url": get("PATCHWORK_SUPABASE_URL").rstrip("/"),
+        "supabase_service_role_key": get("PATCHWORK_SUPABASE_SERVICE_ROLE_KEY"),
     }
 
 
