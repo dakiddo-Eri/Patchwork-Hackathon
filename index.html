@@ -898,12 +898,7 @@
     </div>
 
     <script>
-        const hackClubAuth = window.PATCHWORK_AUTH || {
-            clientId: "441da275b3bcf049c4214123d9db5639",
-            redirectUri: "https://dakiddo-eri.github.io/Patchwork-Hackathon/",
-            authorizationEndpoint: "https://auth.hackclub.com/oauth/authorize",
-            scope: "openid email profile verification_status slack_id"
-        };
+        const hackClubAuth = window.PATCHWORK_AUTH || {};
         const patchColors = ["#fecdd3", "#fed7aa", "#fef08a", "#bbf7d0", "#bfdbfe", "#e9d5ff"];
 
         const starterPatches = [
@@ -1069,7 +1064,8 @@
             event.preventDefault();
             document.getElementById("authMessage").hidden = true;
 
-            if (!hackClubAuth.clientId) {
+            if (!hackClubAuth.clientId || !hackClubAuth.redirectUri ||
+                !hackClubAuth.authorizationEndpoint || !hackClubAuth.scope) {
                 showAuthError();
                 return;
             }
@@ -1077,17 +1073,15 @@
             const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
             sessionStorage.setItem("patchworkOAuthState", state);
 
-            const redirectUri = hackClubAuth.redirectUri || window.location.href.split("?")[0].split("#")[0];
-            const endpoint = hackClubAuth.authorizationEndpoint || "https://auth.hackclub.com/oauth/authorize";
             const params = new URLSearchParams({
                 response_type: "code",
                 client_id: hackClubAuth.clientId,
-                redirect_uri: redirectUri,
+                redirect_uri: hackClubAuth.redirectUri,
                 state,
-                scope: hackClubAuth.scope || "openid profile email"
+                scope: hackClubAuth.scope
             });
 
-            window.location.assign(`${endpoint}?${params.toString()}`);
+            window.location.assign(`${hackClubAuth.authorizationEndpoint}?${params.toString()}`);
         });
 
         function showAuthError() {
