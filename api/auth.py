@@ -21,6 +21,7 @@ USERINFO_ENDPOINT = "https://auth.hackclub.com/oauth/userinfo"
 DEFAULT_SCOPE = "openid email profile verification_status slack_id"
 SESSION_COOKIE = "patchwork_session"
 STATE_COOKIE = "patchwork_oauth_state"
+RETURN_COOKIE = "patchwork_oauth_return"
 SESSION_MAX_AGE = 60 * 60 * 24 * 7
 OWNER_EMAIL = "dakiddosasu@gmail.com"
 
@@ -182,9 +183,17 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def fail_auth(self, secure):
+        destination = (
+            "/submit.html?auth=failed"
+            if read_cookie(self, RETURN_COOKIE) == "submit"
+            else "/?auth=failed"
+        )
         self.redirect(
-            "/?auth=failed",
-            [("Set-Cookie", cookie_header(STATE_COOKIE, "", 0, secure))],
+            destination,
+            [
+                ("Set-Cookie", cookie_header(STATE_COOKIE, "", 0, secure)),
+                ("Set-Cookie", cookie_header(RETURN_COOKIE, "", 0, secure)),
+            ],
         )
 
     def do_GET(self):
@@ -253,6 +262,10 @@ class handler(BaseHTTPRequestHandler):
             return
 
         state = secrets.token_urlsafe(32)
+        return_target = urllib.parse.parse_qs(
+            urllib.parse.urlsplit(self.path).query, keep_blank_values=True
+        ).get("return_to", [""])[0]
+        return_cookie = "submit" if return_target == "/submit.html" else "home"
         query = urllib.parse.urlencode(
             {
                 "response_type": "code",
@@ -264,7 +277,10 @@ class handler(BaseHTTPRequestHandler):
         )
         self.redirect(
             f"{config['authorization_endpoint']}?{query}",
-            [("Set-Cookie", cookie_header(STATE_COOKIE, state, 600, secure))],
+            [
+                ("Set-Cookie", cookie_header(STATE_COOKIE, state, 600, secure)),
+                ("Set-Cookie", cookie_header(RETURN_COOKIE, return_cookie, 600, secure)),
+            ],
         )
 
     def finish_login(self, secure):
@@ -340,10 +356,16 @@ class handler(BaseHTTPRequestHandler):
                 raise ValueError("User profile did not contain a subject and email")
 
             session = encode_session(user, config["session_secret"])
+            destination = (
+                "/submit.html?auth=success"
+                if read_cookie(self, RETURN_COOKIE) == "submit"
+                else "/?auth=success"
+            )
             self.redirect(
-                "/?auth=success",
+                destination,
                 [
                     ("Set-Cookie", cookie_header(STATE_COOKIE, "", 0, secure)),
+                    ("Set-Cookie", cookie_header(RETURN_COOKIE, "", 0, secure)),
                     (
                         "Set-Cookie",
                         cookie_header(SESSION_COOKIE, session, SESSION_MAX_AGE, secure),

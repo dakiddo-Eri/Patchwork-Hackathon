@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ship a project · Patchwork</title>
+    <style>
+        @font-face {
+            font-family: "Phantom Sans";
+            src: url("https://hackclub.com/_next/static/immutable/media/PhantomSans0_8_Bold-s.17xntlv48npy8.ttf") format("truetype");
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+        }
+        :root {
+            --bg: #fdfbf7;
+            --surface: #fff;
+            --surface-alt: #f4efe6;
+            --text: #1c1919;
+            --muted: #57534e;
+            --border: #d6cfc2;
+            --hc-red: #ec3750;
+            --hc-orange: #ff8c37;
+            --hc-yellow: #f1c40f;
+            --hc-green: #33d6a6;
+            --radius: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-width: 320px;
+            margin: 0;
+            line-height: 1.6;
+            background-color: var(--bg);
+            background-image: url("background.png"), radial-gradient(#d6cfc2 1px, transparent 1px);
+            background-size: cover, 24px 24px;
+            background-position: center, 0 0;
+            background-repeat: no-repeat, repeat;
+            background-attachment: fixed, scroll;
+        }
+        button, input, textarea { font: inherit; }
+        a { color: inherit; text-decoration: none; }
+        .container { width: min(1120px, 100% - 40px); margin: 0 auto; }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 2px dashed var(--border);
+            background: rgba(253, 251, 247, .94);
+            backdrop-filter: blur(10px);
+        }
+        .topbar-inner {
+            display: flex;
+            min-height: 70px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; }
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 2px solid var(--text);
+            border-radius: 10px;
+            background: var(--hc-yellow);
+        }
+        .brand-mark svg { width: 20px; height: 20px; }
+        .brand-name { font-family: "Phantom Sans", sans-serif; font-size: 1.05rem; }
+        .top-actions { display: flex; align-items: center; gap: 12px; }
+        .account-label { max-width: 260px; overflow: hidden; color: var(--muted); font-size: .86rem; text-overflow: ellipsis; white-space: nowrap; }
+        .btn {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 9px 16px;
+            border: 2px solid var(--text);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 800;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--text); }
+        .btn:focus-visible, input:focus-visible, textarea:focus-visible, .upload-card:focus-within {
+            outline: 3px solid rgba(236, 55, 80, .28);
+            outline-offset: 2px;
+        }
+        .btn-primary { border-color: var(--hc-red); background: var(--hc-red); color: #fff; }
+        .btn-primary:hover { box-shadow: 0 4px 0 #9e2032; }
+        .btn:disabled { cursor: wait; opacity: .65; transform: none; box-shadow: none; }
+        .icon { width: 19px; height: 19px; flex: 0 0 auto; }
+        main { padding: 46px 0 76px; }
+        .page-heading { max-width: 760px; margin: 0 auto 28px; text-align: center; }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 12px;
+            padding: 5px 11px;
+            border: 1.5px dashed var(--text);
+            border-radius: 8px;
+            background: var(--surface-alt);
+            font-size: .8rem;
+            font-weight: 850;
+            letter-spacing: .02em;
+        }
+        h1 {
+            margin: 0;
+            font-family: "Phantom Sans", sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            line-height: 1.08;
+            letter-spacing: -.04em;
+        }
+        h1 span { color: var(--hc-red); text-decoration: underline wavy var(--hc-orange); text-underline-offset: 6px; }
+        .intro { max-width: 600px; margin: 14px auto 0; color: var(--muted); font-size: 1.04rem; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 22px; }
+        .form-panel, .side-card {
+            border: 2px solid var(--text);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: 5px 5px 0 var(--text);
+        }
+        .form-panel { overflow: hidden; }
+        .panel-head { padding: 21px 24px; border-bottom: 1px solid var(--border); background: #fff9e6; }
+        .panel-head h2 { margin: 0; font-size: 1.13rem; font-weight: 900; }
+        .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: .88rem; }
+        form { padding: 24px; }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 16px; }
+        .field { display: grid; min-width: 0; gap: 6px; }
+        .field.wide { grid-column: 1 / -1; }
+        .field label { font-size: .88rem; font-weight: 850; }
+        .required { color: var(--hc-red); }
+        .field input, .field textarea {
+            width: 100%;
+            min-height: 47px;
+            padding: 11px 13px;
+            border: 1.5px solid #c9c1b5;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--text);
+            box-shadow: 0 2px 0 rgba(28, 25, 25, .04);
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input:focus, .field textarea:focus {
+            border-color: var(--hc-red);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(236, 55, 80, .12);
+        }
+        .field input::placeholder, .field textarea::placeholder { color: #8a837a; opacity: 1; }
+        .field textarea { min-height: 136px; resize: vertical; }
+        .hint { color: var(--muted); font-size: .78rem; line-height: 1.45; }
+        .upload-card {
+            display: grid;
+            min-height: 150px;
+            place-items: center;
+            gap: 8px;
+            padding: 20px;
+            border: 2px dashed #9e9486;
+            border-radius: 12px;
+            background: var(--surface-alt);
+            cursor: pointer;
+            text-align: center;
+            transition: border-color .15s ease, background .15s ease, transform .15s ease;
+        }
+        .upload-card:hover { transform: translateY(-1px); border-color: var(--hc-red); background: #fff8ee; }
+        .upload-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--hc-red);
+        }
+        .upload-icon svg { width: 21px; height: 21px; }
+        .upload-title { font-weight: 900; }
+        .upload-hint { color: var(--muted); font-size: .8rem; }
+        .file-name { max-width: 100%; overflow-wrap: anywhere; color: #8f1b2b; font-size: .82rem; font-weight: 800; }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            clip-path: inset(50%);
+        }
+        .field input.visually-hidden { width: 1px; min-height: 1px; padding: 0; border: 0; }
+        .preview { display: none; width: 100%; max-height: 260px; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; object-fit: contain; background: #eee; }
+        .preview.visible { display: block; }
+        .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 19px; border-top: 1px solid var(--border); }
+        .form-note { max-width: 390px; color: var(--muted); font-size: .79rem; }
+        .side-column { display: grid; gap: 16px; }
+        .side-card { padding: 20px; box-shadow: 3px 3px 0 var(--text); }
+        .side-card h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 13px; font-size: 1rem; }
+        .side-card h2 svg { width: 19px; height: 19px; color: var(--hc-red); }
+        .check-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .86rem; }
+        .check-list li { display: grid; grid-template-columns: 19px 1fr; gap: 8px; align-items: start; }
+        .check-list svg { width: 17px; height: 17px; margin-top: 3px; color: #168b65; }
+        .review-note { border-left: 4px solid var(--hc-orange); background: #fff7e8; }
+        .review-note p { margin: 0; color: var(--muted); font-size: .86rem; }
+        .notice { margin: 0 0 18px; padding: 13px 15px; border: 1px solid #f2a7b1; border-radius: 10px; background: #fff1f2; color: #8f1b2b; font-size: .9rem; }
+        .notice.success { border-color: #a6dfc6; background: #edfbf4; color: #126d4b; }
+        .auth-card { max-width: 540px; margin: 0 auto; padding: 30px; border: 2px solid var(--text); border-radius: var(--radius); background: var(--surface); box-shadow: 6px 6px 0 var(--text); text-align: center; }
+        .auth-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+        .auth-card p { margin: 0 0 18px; color: var(--muted); }
+        .auth-card .btn { margin: 0 auto; }
+        [hidden] { display: none !important; }
+        footer { padding: 22px 0; border-top: 2px dashed var(--border); color: var(--muted); text-align: center; font-size: .82rem; }
+        @media (max-width: 820px) {
+            .layout { grid-template-columns: 1fr; }
+            .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .container { width: min(100% - 28px, 1120px); }
+            .topbar-inner { min-height: 62px; }
+            .brand-name { font-size: .94rem; }
+            .top-actions { gap: 8px; }
+            .account-label { display: none; }
+            .top-actions .btn { min-height: 40px; padding: 7px 10px; font-size: .82rem; }
+            main { padding: 30px 0 52px; }
+            .page-heading { text-align: left; }
+            .intro { margin-left: 0; font-size: .96rem; }
+            .panel-head { padding: 18px; }
+            form { padding: 18px; }
+            .field-grid, .side-column { grid-template-columns: 1fr; }
+            .field.wide { grid-column: auto; }
+            .form-footer { align-items: stretch; flex-direction: column; }
+            .form-footer .btn { width: 100%; }
+            .auth-card { padding: 24px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="/" aria-label="Patchwork home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><path d="m8 4-4 3 4 3m8 4 4 3-4 3"/></svg>
+                </span>
+                <span class="brand-name">Patchwork Hackathon</span>
+            </a>
+            <div class="top-actions">
+                <span id="accountLabel" class="account-label"></span>
+                <a class="btn" href="/#quilt">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    Back to quilt
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-heading">
+            <div class="eyebrow">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"/></svg>
+                Add your piece to the quilt
+            </div>
+            <h1>Ship your project.<br><span>Stitch it into Patchwork.</span></h1>
+            <p class="intro">Tell the community what you built, share your links, upload a screenshot, and maybe get flown to California!</p>
+        </div>
+
+        <section id="authCard" class="auth-card" hidden>
+            <div class="upload-icon" style="margin: 0 auto 12px;" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L7 8m5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            </div>
+            <h2>Sign in to submit</h2>
+            <p>Use your Hack Club account to send in a project. You can come right back here after signing in.</p>
+            <p id="authMessage" class="notice" role="status" aria-live="polite" hidden></p>
+            <button id="signInButton" class="btn btn-primary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5m5 5H3"/></svg>
+                Continue with Hack Club
+            </button>
+        </section>
+
+        <div id="pageMessage" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="submissionLayout" class="layout" hidden>
+            <section class="form-panel" aria-labelledby="formHeading">
+                <div class="panel-head">
+                    <h2 id="formHeading">Project details</h2>
+                    <p>Fields marked with <span class="required">*</span> are required.</p>
+                </div>
+                <form id="projectForm">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="projectTitle">Project name <span class="required">*</span></label>
+                            <input id="projectTitle" name="title" type="text" maxlength="100" placeholder="What did your team make?" autocomplete="off" required>
+                        </div>
+                        <div class="field">
+                            <label for="projectCity">City or location <span class="required">*</span></label>
+                            <input id="projectCity" name="city" type="text" maxlength="80" placeholder="City, country or remote" autocomplete="address-level2" required>
+                        </div>
+                        <div class="field wide">
+                            <label for="projectRequirement">Quilt patch requirement <span class="required">*</span></label>
+                            <input id="projectRequirement" name="requirement" type="text" maxlength="200" placeholder="What constraint did your team get?" required>
+                            <span class="hint">Enter the requirement from your physical quilt patch.</span>
+                        </div>
+                        <div class="field">
+                            <label for="projectHours">Hackatime hours (be acurate, we will still check it)</label>
+                            <input id="projectHours" name="hours" type="text" maxlength="40" placeholder="e.g. 14h 22m">
+                        </div>
+                        <div class="field">
+                            <label for="projectDemoUrl">Live demo URL</label>
+                            <input id="projectDemoUrl" name="demoUrl" type="url" maxlength="500" placeholder="https://your-project.example">
+                        </div>
+                        <div class="field wide">
+                            <label for="projectRepoUrl">Source code URL <span class="required">*</span></label>
+                            <input id="projectRepoUrl" name="repoUrl" type="url" maxlength="500" placeholder="https://github.com/you/project" required>
+                        </div>
+                        <div class="field wide">
+                            <label for="projectDescription">About your project <span class="required">*</span></label>
+                            <textarea id="projectDescription" name="description" maxlength="2000" placeholder="What does it do? How did you build it, and how does it use your patch requirement?" required></textarea>
+                            <span class="hint">Up to 2,000 characters.</span>
+                        </div>
+                        <div class="field wide">
+                            <label for="projectScreenshot">Project screenshot <span class="required">*</span></label>
+                            <input id="projectScreenshot" class="visually-hidden" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="screenshotHint" required>
+                            <label class="upload-card" for="projectScreenshot" tabindex="0">
+                                <span class="upload-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                                </span>
+                                <span class="upload-title">Choose a screenshot</span>
+                                <span id="screenshotHint" class="upload-hint">PNG, JPG or WebP · up to 2 MB</span>
+                                <span id="fileName" class="file-name" hidden></span>
+                            </label>
+                            <img id="screenshotPreview" class="preview" alt="Screenshot preview">
+                        </div>
+                    </div>
+                    <p id="submitMessage" class="notice" role="status" aria-live="polite" hidden></p>
+                    <div class="form-footer">
+                        <p class="form-note">Your submission will be reviewed by a cool reviewer.</p>
+                        <button id="submitButton" class="btn btn-primary" type="submit">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+                            Send for review
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="side-column">
+                <section class="side-card">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Quick checklist
+                    </h2>
+                    <ul class="check-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Include your project’s patch requirement.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Link to a public source code repository.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Upload a clear screenshot of your project.</span></li>
+                    </ul>
+                </section>
+                <section class="side-card review-note">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                        What happens next?
+                    </h2>
+                    <p>You just wait! Eat some food, nom nom nom! Go out, do sum stuff with your team, do whatever till the Hackathon starts handing out awards!</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">Patchwork Hackathon · A Hack Club Program (not flagship event YET)</div>
+    </footer>
+
+    <script>
+        const authCard = document.getElementById("authCard");
+        const layout = document.getElementById("submissionLayout");
+        const pageMessage = document.getElementById("pageMessage");
+        const submitMessage = document.getElementById("submitMessage");
+        const form = document.getElementById("projectForm");
+        const screenshotInput = document.getElementById("projectScreenshot");
+        const screenshotPreview = document.getElementById("screenshotPreview");
+        const fileName = document.getElementById("fileName");
+        const submitButton = document.getElementById("submitButton");
+        let screenshotData = "";
+
+        function showMessage(element, text, success = false) {
+            element.textContent = text;
+            element.classList.toggle("success", success);
+            element.hidden = false;
+        }
+
+        function handleAuthCallback() {
+            const params = new URLSearchParams(window.location.search);
+            const result = params.get("auth");
+            if (!result) return;
+            window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+            if (result === "failed") {
+                showMessage(document.getElementById("authMessage"), "Sign-in didn’t complete. Please try again.");
+            }
+        }
+
+        async function loadAccount() {
+            try {
+                const response = await fetch("/api/auth?action=me", {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+                const result = response.ok ? await response.json() : {};
+                if (response.ok && result.account && typeof result.account.email === "string") {
+                    document.getElementById("accountLabel").textContent = `Signed in as ${result.account.email}`;
+                    authCard.hidden = true;
+                    layout.hidden = false;
+                    return true;
+                }
+            } catch (error) {
+                console.error("Couldn't check Hack Club sign-in status.", error);
+                showMessage(pageMessage, "Couldn’t check your sign-in. Refresh the page and try again.");
+                return false;
+            }
+            authCard.hidden = false;
+            layout.hidden = true;
+            return false;
+        }
+
+        document.getElementById("signInButton").addEventListener("click", async () => {
+            const message = document.getElementById("authMessage");
+            message.hidden = true;
+            try {
+                const response = await fetch("/api/auth?action=status", { cache: "no-store" });
+                const status = response.ok ? await response.json() : {};
+                if (!response.ok || !status.enabled) {
+                    showMessage(message, "Hack Club sign-in isn’t configured. Please contact the site owner.");
+                    return;
+                }
+            } catch (error) {
+                showMessage(message, "Couldn’t reach the sign-in service. Please try again.");
+                return;
+            }
+            window.location.assign("/api/auth?action=login&return_to=%2Fsubmit.html");
+        });
+
+        screenshotInput.addEventListener("change", async () => {
+            const file = screenshotInput.files[0];
+            screenshotData = "";
+            screenshotPreview.classList.remove("visible");
+            screenshotPreview.removeAttribute("src");
+            fileName.hidden = true;
+            if (!file) return;
+
+            if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+                screenshotInput.value = "";
+                showMessage(submitMessage, "Choose a PNG, JPG, or WebP screenshot.");
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                screenshotInput.value = "";
+                showMessage(submitMessage, "Your screenshot must be 2 MB or smaller.");
+                return;
+            }
+
+            try {
+                screenshotData = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => typeof reader.result === "string"
+                        ? resolve(reader.result)
+                        : reject(new Error("Screenshot did not produce a data URL."));
+                    reader.onerror = () => reject(reader.error || new Error("Screenshot could not be read."));
+                    reader.readAsDataURL(file);
+                });
+                fileName.textContent = file.name;
+                fileName.hidden = false;
+                screenshotPreview.src = screenshotData;
+                screenshotPreview.classList.add("visible");
+                submitMessage.hidden = true;
+            } catch (error) {
+                screenshotInput.value = "";
+                showMessage(submitMessage, "Couldn’t read that screenshot. Please choose it again.");
+            }
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            submitMessage.hidden = true;
+            if (!form.reportValidity()) return;
+            if (!screenshotData) {
+                showMessage(submitMessage, "Choose a screenshot before submitting.");
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.lastChild.textContent = " Sending…";
+            const formData = new FormData(form);
+            try {
+                const response = await fetch("/api/projects?action=submit", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: formData.get("title").trim(),
+                        city: formData.get("city").trim(),
+                        requirement: formData.get("requirement").trim(),
+                        hours: formData.get("hours").trim(),
+                        demoUrl: formData.get("demoUrl").trim(),
+                        repoUrl: formData.get("repoUrl").trim(),
+                        description: formData.get("description").trim(),
+                        screenshot: screenshotData
+                    })
+                });
+                const result = await response.json();
+                if (response.status === 401) {
+                    authCard.hidden = false;
+                    layout.hidden = true;
+                    showMessage(document.getElementById("authMessage"), "Your sign-in expired. Sign in again to submit.");
+                    return;
+                }
+                if (!response.ok) throw new Error(result.error || "Couldn’t submit your project.");
+
+                form.reset();
+                screenshotData = "";
+                screenshotPreview.classList.remove("visible");
+                screenshotPreview.removeAttribute("src");
+                fileName.hidden = true;
+                showMessage(submitMessage, "Your project was sent for review. Thanks for adding a patch!", true);
+            } catch (error) {
+                showMessage(submitMessage, error.message || "Couldn’t submit your project. Please try again.");
+            } finally {
+                submitButton.disabled = false;
+                submitButton.lastChild.textContent = " Send for review";
+            }
+        });
+
+        handleAuthCallback();
+        loadAccount();
+    </script>
+</body>
+</html>

@@ -642,55 +642,6 @@
             margin-bottom: 14px;
         }
 
-        .modal.modal-wide {
-            max-width: 680px;
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .input-group textarea {
-            padding: 10px 12px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            background: var(--bg);
-            resize: vertical;
-            min-width: 82px;
-        }
-
-        .upload-zone {
-            border: 2px dashed var(--text);
-            border-radius: 10px;
-            background: var(--surface-alt);
-            padding: 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-
-        .upload-zone:hover {
-            background: #ebe3d5;
-        }
-
-        .upload-preview {
-            max-height: 150px;
-            width: 100%;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-top: 10px;
-            border: 2px solid var(--text);
-            display: none;
-        }
-
-        .upload-preview.has-img {
-            display: block;
-        }
-
         /* admin abuse corner >:) */
         .admin-grid {
             display: grid;
@@ -745,7 +696,7 @@
         .status-rejected { background: #fecdd3; color: #9f1239; }
 
         @media (max-width: 720px) {
-            .form-grid-2, .admin-grid { grid-template-columns: 1fr; }
+            .admin-grid { grid-template-columns: 1fr; }
         }
 
         .close-btn {
@@ -866,10 +817,10 @@
                     <div id="quiltCount" class="quilt-count"></div>
                     <p id="quiltMessage" role="status" aria-live="polite" hidden></p>
                 </div>
-                <button class="btn btn-primary" type="button" onclick="openShipModal()">
+                <a href="/submit.html" class="btn btn-primary">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     Ship a Project
-                </button>
+                </a>
             </div>
 
             <div id="quiltGrid" class="quilt-grid" aria-label="Submitted projects quilt"></div>
@@ -991,70 +942,6 @@
         </div>
     </div>
 
-    <!--project submit thing-->
-    <div id="shipModal" class="modal-backdrop" onclick="if(event.target.id==='shipModal') closeShipModal()">
-        <div class="modal modal-wide">
-            <div class="modal-head">
-                <h3 style="font-weight: 900; font-size: 1.35rem;">Ship a Project</h3>
-                <button class="close-btn" onclick="closeShipModal()">&times;</button>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="input-group">
-                    <label for="shipTitle">Project Name</label>
-                    <input id="shipTitle" type="text" placeholder="e.g., Back Breaker 2000" required />
-                </div>
-                <div class="input-group">
-                    <label for="shipCity">City / Location</label>
-                    <input id="shipCity" type="text" placeholder="e.g., Elk Grove, CA" required />
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="input-group">
-                    <label for="shipReq">Patch Requirement *</label>
-                    <input id="shipReq" type="text" placeholder="e.g., Use skibidi API" required />
-                </div>
-                <div class="input-group">
-                    <label for="shipHours">Coding time</label>
-                    <input id="shipHours" type="text" placeholder="e.g., 14h 22m" />
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="input-group">
-                    <label for="shipDemoUrl">GitHub Release / Live Demo URL</label>
-                    <input id="shipDemoUrl" type="url" placeholder="https://skibidiproj.vercel.app" />
-                </div>
-                <div class="input-group">
-                    <label for="shipRepoUrl">Source Code URL *</label>
-                    <input id="shipRepoUrl" type="url" placeholder="https://github.com/you/project" required />
-                </div>
-            </div>
-
-            <div class="input-group">
-                <label for="shipDesc">Description *</label>
-                <textarea id="shipDesc" placeholder="Tell us what your team built, how you did it, and how you fulfilled your quilt scrap requirement!" required></textarea>
-            </div>
-
-            <div class="input-group">
-                <label>Project Screenshot Upload *</label>
-                <div class="upload-zone" onclick="document.getElementById('shipScreenshot').click()">
-                    <div style="font-weight: 800; font-size: 0.92rem; ">Upload Project Screenshot (PNG, JPG, WebP)</div>
-                    <div style="font-size: 0.8rem; color: var(--muted);">Recommended 16:9 ratio ○ Shows directly on your quilt</div>
-                    <img id="screenshotPreview" class="upload-preview" alt="Project screenshot preview" />
-                </div>
-                <input id="shipScreenshot" type="file" accept="image/png,image/jpeg,image/webp" style="display: none;" onchange="previewScreenshot(event)" required />
-            </div>
-            <p id="shipMessage" role="status" aria-live="polite" hidden style="font-size: 0.875rem; color: var(--muted);"></p>
-
-            <div class="btn-group" style="justify-content: flex-end; margin-top: 8px;">
-                <button class="btn btn-secondary" onclick="closeShipModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="submitProjectPatch()">Submit for Review</button>
-            </div>
-        </div>
-    </div>
-
     <!--hc account menu-->
     <div id="authModal" class="modal-backdrop" onclick="closeModalBackdrop(event, 'authModal')">
         <div class="modal" onclick="event.stopPropagation()">
@@ -1075,7 +962,6 @@
 
     <script>
         const patchColors = ["#fecdd3", "#fed7aa", "#fef08a", "#bbf7d0", "#bfdbfe", "#e9d5ff"];
-        let screenshotReadPromise = Promise.resolve("");
         let account = null;
         let projects = [];
 
@@ -1115,159 +1001,6 @@
             message.textContent = text;
             message.hidden = false;
             document.getElementById("authModal").classList.add("open");
-        }
-
-        async function openShipModal() {
-            if (!account) account = await loadAccount();
-            if (!account) {
-                openAuthModal();
-                return;
-            }
-            document.getElementById("shipModal").classList.add("open");
-        }
-
-        function closeShipModal() {
-            document.getElementById("shipModal").classList.remove("open");
-        }
-
-        function previewScreenshot(event) {
-            const file = event.target.files[0];
-            screenshotReadPromise = Promise.resolve("");
-            const preview = document.getElementById("screenshotPreview");
-            preview.classList.remove("has-img");
-            preview.removeAttribute("src");
-            if (!file) return;
-
-            if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-                event.target.value = "";
-                document.getElementById("shipMessage").textContent =
-                    "Choose a PNG, JPEG, or WebP screenshot.";
-                document.getElementById("shipMessage").hidden = false;
-                return;
-            }
-
-            screenshotReadPromise = readFileAsDataUrl(file);
-            screenshotReadPromise.then(function(dataUrl) {
-                if (event.target.files[0] !== file) return;
-                preview.src = dataUrl;
-                preview.classList.add("has-img");
-            }).catch(function() {
-                if (event.target.files[0] !== file) return;
-                document.getElementById("shipMessage").textContent =
-                    "Couldn't read that screenshot. Please try another file.";
-                document.getElementById("shipMessage").hidden = false;
-            });
-        }
-
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    if (typeof reader.result === "string") resolve(reader.result);
-                    else reject(new Error("Screenshot did not produce a data URL."));
-                };
-                reader.onerror = () => reject(reader.error || new Error("Screenshot could not be read."));
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function submitProjectPatch() {
-            const message = document.getElementById("shipMessage");
-            message.hidden = true;
-            for (const id of ["shipTitle", "shipCity", "shipReq", "shipRepoUrl", "shipDesc"]) {
-                const field = document.getElementById(id);
-                if (!field.checkValidity()) {
-                    field.reportValidity();
-                    return;
-                }
-            }
-            const demoField = document.getElementById("shipDemoUrl");
-            if (!demoField.checkValidity()) {
-                demoField.reportValidity();
-                return;
-            }
-            const screenshotInput = document.getElementById("shipScreenshot");
-            if (!screenshotInput.files.length) {
-                message.textContent = "Upload a project screenshot before submitting.";
-                message.hidden = false;
-                return;
-            }
-            let screenshot;
-            try {
-                screenshot = await screenshotReadPromise;
-            } catch (error) {
-                message.textContent = "Couldn't read that screenshot. Please choose it again.";
-                message.hidden = false;
-                return;
-            }
-            if (!screenshot) {
-                message.textContent = "Wait for the screenshot preview to finish, then submit again.";
-                message.hidden = false;
-                return;
-            }
-
-            const title = document.getElementById("shipTitle").value.trim();
-            const city = document.getElementById("shipCity").value.trim();
-            const req = document.getElementById("shipReq").value.trim();
-            const hours = document.getElementById("shipHours").value.trim() || "Not logged";
-            const demoUrl = demoField.value.trim();
-            const repoUrl = document.getElementById("shipRepoUrl").value.trim();
-            const desc = document.getElementById("shipDesc").value.trim();
-
-            try {
-                const response = await fetch("/api/projects?action=submit", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        title,
-                        city,
-                        requirement: req,
-                        hours,
-                        description: desc,
-                        demoUrl,
-                        repoUrl,
-                        screenshot
-                    })
-                });
-                const result = await response.json();
-                if (!response.ok) {
-                    if (response.status === 401) {
-                        account = null;
-                        updateAccountButton();
-                        closeShipModal();
-                        openAuthModal();
-                        return;
-                    }
-                    throw new Error(result.error || "Couldn't submit your project.");
-                }
-            } catch (error) {
-                message.textContent = error.message || "Couldn't submit your project. Please try again.";
-                message.hidden = false;
-                return;
-            }
-
-            screenshotReadPromise = Promise.resolve("");
-            document.getElementById("screenshotPreview").classList.remove("has-img");
-            document.getElementById("screenshotPreview").removeAttribute("src");
-            for (const id of [
-                "shipTitle",
-                "shipCity",
-                "shipReq",
-                "shipHours",
-                "shipDemoUrl",
-                "shipRepoUrl",
-                "shipDesc",
-            ]) {
-                document.getElementById(id).value = "";
-            }
-            document.getElementById("shipScreenshot").value = "";
-
-            closeShipModal();
-            document.getElementById("quiltMessage").textContent =
-                "Project submitted. It will appear on the quilt after a reviewer approves it.";
-            document.getElementById("quiltMessage").hidden = false;
-            await loadProjects(false);
         }
 
         function renderQuilt() {
