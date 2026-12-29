@@ -1071,8 +1071,12 @@
 
             try {
                 const response = await fetch("/api/auth?action=status", { cache: "no-store" });
-                if (!response.ok || !(await response.json()).enabled) {
+                if (!response.ok) {
                     showAuthError();
+                    return;
+                }
+                if (!(await response.json()).enabled) {
+                    showAuthError("Hack Club sign-in isn't configured for this site yet. Please contact the site owner.");
                     return;
                 }
             } catch (error) {
@@ -1124,9 +1128,9 @@
             }
         }
 
-        function showAuthError() {
+        function showAuthError(messageText = "Couldn't sign in to Hack Club. Please try again later. Nguyen will work on it or smthing idk") {
             const message = document.getElementById("authMessage");
-            message.textContent = "Couldn't sign in to Hack Club. Please try again later.";
+            message.textContent = messageText;
             message.hidden = false;
             document.getElementById("authModal").classList.add("open");
         }
