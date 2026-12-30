@@ -25,6 +25,7 @@ def public_project(row, include_owner=False, include_review_note=False):
         "hours": row["hours"],
         "demoUrl": row["demo_url"],
         "repoUrl": row["repo_url"],
+        "hackatimeUrl": row.get("hackatime_url") or "",
         "screenshot": row["screenshot_url"],
         "status": row["status"],
         "createdAt": row["created_at"],
@@ -262,10 +263,11 @@ class handler(BaseHTTPRequestHandler):
             "hours": ("hours", 40, False),
             "demoUrl": ("demo_url", 500, False),
             "repoUrl": ("repo_url", 500, True),
-            "hackatimeUrl": (data.get("hackatimeUrl") or "").strip()[:500],
+            "hackatimeUrl": ("hackatime_url", 500, False),
             "status": ("status", 10, True),
             "reviewNote": ("review_note", 2000, False),
         }
+
         update = {}
         for key, value in body.items():
             if key not in allowed_fields or not isinstance(value, str):
@@ -276,15 +278,15 @@ class handler(BaseHTTPRequestHandler):
             if len(value) > limit or (required and not value):
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid {key} value."})
                 return
-            if key in ("demoUrl", "repoUrl") and value:
+            if key in ("demoUrl", "repoUrl", "hackatimeUrl") and value:
                 parsed = urllib.parse.urlsplit(value)
                 if parsed.scheme not in ("http", "https") or not parsed.netloc:
-                    self.send_json(HTTPStatus.BAD_REQUEST, {"error": f"{key} must be an HTTP(S) URL."})
+                    self.send_json(HTTPStatus.BAD_REQUEST, {"error": f"{key} must be an HTTP(S) URL. "})
                     return
             if key == "status" and value not in {"pending", "approved", "rejected"}:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid project status."})
                 return
-            update[column] = None if key == "demoUrl" and not value else value
+            update[column] = None if key in ("demoUrl", "hackatimeUrl") and not value else value
 
         if not update:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "No project fields were provided."})
@@ -309,6 +311,7 @@ class handler(BaseHTTPRequestHandler):
             "requirement": 200,
             "description": 2000,
             "repoUrl": 500,
+            "hackatime_url": 500,
         }
         values = {}
         for key, limit in required_fields.items():
@@ -321,6 +324,7 @@ class handler(BaseHTTPRequestHandler):
         hours = body.get("hours", "")
         demo_url = body.get("demoUrl", "")
         screenshot_data = body.get("screenshot")
+        hackatime_url = body.get["hackatimeUrl"]
         if not isinstance(hours, str) or len(hours) > 40:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid hours value."})
             return
@@ -330,8 +334,11 @@ class handler(BaseHTTPRequestHandler):
         if not isinstance(screenshot_data, str):
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "A project screenshot is required."})
             return
+        if not isinstance(hackatime_url, str) or len(hackatime_url) > 500:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid Hackatime URL"})
+            return
 
-        for key, value in (("repoUrl", values["repoUrl"]), ("demoUrl", demo_url)):
+        for key, value in (("repoUrl", values["repoUrl"]), ("demoUrl", demo_url), ("hackatimeUrl", hackatime_url)):
             if not value:
                 continue
             parsed = urllib.parse.urlsplit(value)
@@ -357,6 +364,7 @@ class handler(BaseHTTPRequestHandler):
                     "hours": hours.strip(),
                     "demo_url": demo_url.strip() or None,
                     "repo_url": values["repoUrl"],
+                    "hackatime_url": hackatime_url.strip() or None,
                     "screenshot_url": screenshot_url,
                     "screenshot_path": screenshot_path,
                     "status": "pending",

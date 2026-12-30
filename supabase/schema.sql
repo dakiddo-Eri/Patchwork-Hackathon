@@ -34,6 +34,7 @@ create table if not exists public.reviewers (
 
 alter table public.projects enable row level security;
 alter table public.reviewers enable row level security;
+alter table public.projects add column if not exists hackatime_url text;
 
 revoke all on public.projects from anon, authenticated;
 revoke all on public.reviewers from anon, authenticated;
