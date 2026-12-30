@@ -926,12 +926,65 @@
                 map.addControl(new maplibregl.NavigationControl(), "top-right");
 
                 const mapLocations = [
-                    { city: "Elk Grove / Sacramento, CA", lng: -121.3716, lat: 38.4088, venue: "Grand Patches Finals & Local Event", status: "HQ · Finals" },
-                    { city: "Toronto, Canada", lng: -79.3832, lat: 43.6532, venue: "venue", status: "pending" },
-                    { city: "New York, NY", lng: -74.0060, lat: 40.7128, venue: "venue", status: "idk man pending?" },
-                    { city: "London, UK", lng: -0.1276, lat: 51.5072, venue: "venue", status: "pending"},
-                    { city: "Singapore", lng: 103.8198, lat: 1.3521, venue: "venue", status: "pending" }
+                    {
+                        city: "Elk Grove / Sacramento, CA",
+                        lng: -121.3716,
+                        lat: 38.4088,
+                        venue: "some place",
+                        organizer: "Nguyen V. Ngo",
+                        status: "HQ ◦ Finals"
+                    },
+                    {
+                        city: "Carlsbad, California",
+                        lng: -117.3506,
+                        lat: 33.1581,
+                        venue: "coming soon",
+                        organizer: "Van...",
+                        status: "pending",   
+                    },
+                    {
+                        city: "Lucknow, Uttar Pradesh, India",
+                        lng: 80.9462,
+                        lat: 26.8467,
+                        venue: "coming soon",
+                        organizer: "Samriddhi Gupta",
+                        status: "pending",
+                    },
+                    {
+                        city: "Mustcat, Oman",
+                        lng: 58.3829,
+                        lat: 23.5880,
+                        venue: "coming soon",
+                        organizer: "Mmaaz Verse",
+                        status: "pending",
+                    },
+                    {
+                        city: "Khobar, Saudi Arabia",
+                        lng: 50.2083,
+                        lat: 26.2172,
+                        venue: "coming soon",
+                        organizer: "Ali Al-Bachari, Dani",
+                        status: "pending",
+                    }
                 ];
+                
+                mapLocations.forEach(loc => {
+                    const popup = new maplibregl.Popup({ offset: 25 }).setHTML (`
+                    <div style="font-family: inherit; color: #1c1917; padding: 2px;">
+                        <strong>${loc.city}</strong><br>
+                        <span style="font-size: 0.85rem; color: #57534e; ">Venue: ${loc.venue}</span><br>
+                        <span style="font-size: 0.85rem; color: #5735e;">Org: ${loc.organizer}</span><br>
+                        <span style="display:inline-block; margin-top:6px; font-size:0.75rem; font-weight:800; background:#f1c40f; padding:2px 8px; border-radius:6px;">
+                            ${loc.status}
+                        </span>
+                    </div>
+                `);
+
+                new maplibrefl.Marker({ color: "#ec3750" })
+                    .setLngLat([loc.lng, loc.lat])
+                    .setPopup(popup)
+                    .addTo(map);
+                }); 
 
             locations.forEach(loc => {
             const popup = new maplibregl.Popup({ offset: 25 }).setHTML(`
