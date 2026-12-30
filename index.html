@@ -901,28 +901,61 @@
                 </div>
             </section>
 
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" />
-            <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-
             <section id="locations">
                 <div class="section-head">
                     <h2>Patchwork Locations Around ze World</h2>
-                    <p>click any pin to see the local venue, city organizer, and RSVP status.</p>
+                    <p>Click any pin to see the local venue, city organizer, and RSVP status.</p>
                 </div>
-                <div id="patchworkMap" style="height: 420; border: 2px solid var(--text); border-radius: var(--radius); z-index: 1;"></div>
+                <div id="patchworkMap" style="width: 100%; height: 450px; border: 2px solid var(--text); border-radius: var(--radius); overflow: hidden;"></div>
             </section>
+
+
+            <section id="locations">
+                <div id="patchworkMap" style="width: 100%; height: 450px; border: 2px solid var(--text); border-radius: var(--radius); overflow: hidden;"></div>
+
+                <script>
+                    const mapStyleUrl = "https://tiles.openfreemap.org/styles/liberty";
+
+                    const map = new maplibregl.Map({
+                    container: "patchworkMap",
+                    style: mapStyleUrl,
+                    center: [-20, 25], // [longitude, latitude]
+                    zoom: 1.6
+                });
+                map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+                const mapLocations = [
+                    { city: "Elk Grove / Sacramento, CA", lng: -121.3716, lat: 38.4088, venue: "Grand Patches Finals & Local Event", status: "HQ · Finals" },
+                    { city: "Toronto, Canada", lng: -79.3832, lat: 43.6532, venue: "venue", status: "pending" },
+                    { city: "New York, NY", lng: -74.0060, lat: 40.7128, venue: "venue", status: "idk man pending?" },
+                    { city: "London, UK", lng: -0.1276, lat: 51.5072, venue: "venue", status: "pending"},
+                    { city: "Singapore", lng: 103.8198, lat: 1.3521, venue: "venue", status: "pending" }
+                ];
+
+            locations.forEach(loc => {
+            const popup = new maplibregl.Popup({ offset: 25 }).setHTML(`
+                <div style="font-family: inherit; color: #1c1917; padding: 2px;">
+                    <strong>${loc.city}</strong><br>
+                    <span style="font-size: 0.85rem; color: #57534e;">${loc.venue}</span><br>
+                    <span style="display:inline-block; margin-top:4px; font-size:0.75rem; font-weight:800; background:#f1c40f; padding:2px 6px; border-radius:4px;">${loc.status}</span>
+                </div>
+                `);
+
+                new maplibregl.Marker({ color: "#ec3750" })
+                    .setLngLat([loc.lng, loc.lat])
+                    .setPopup(popup)
+                    .addTo(map);
+                });
+            </script>
+
+
+            </section>
+
 
             <script>
                 const locations = [
                     { city: "Elk Grove / Sacramento, CA (Grand Patches HQ)", coords: [38.4088, -121.3716], venue: "[venue still thinking :3]", status: "Finals + Local Event"},
                 ];
-
-                const map = L.map("patchworkMap").setView([25, -20], 2);
-
-                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                    attribution: "&copy; OpenStreetMap contributors"
-                }).addTo(map);
-
                 locations.forEach(loc => {
                     L.marker(loc.coords)
                     .addTo(map)
