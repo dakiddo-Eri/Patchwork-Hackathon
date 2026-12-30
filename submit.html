@@ -317,10 +317,9 @@
                             <label for="projectHours">Hackatime hours (be acurate, we will still check it)</label>
                             <input id="projectHours" name="hours" type="text" maxlength="40" placeholder="e.g. 14h 22m">
                             <label>
-                                Hackatime API Key (from yo hackatime)
+                                Public Hackatime Project Link (Go to your Hackatime Project -> Press share on the top right corner -> Make it public -> Copy the link and paste it here!)
                                 <div style="display: flex; gap: 8px;">
-                                    <input id="hackatimeKey" class="field" type="password" placeholder="Paste your Hackatime API key" style="flex: 1;">
-                                    <button id="fetchHoursBtn" class="btn" type="button" onclick="fetchHackatimeHours()">Fetch Hours :p</button>
+                                    <input id="hackatimeProfile" class="field" type="text" placeholder="https://hackclub.com" style="flex: 1;">
                                 </div>
                             </label>
                         </div>
@@ -422,20 +421,6 @@
             }
         }
 
-        async function fetchHackatimeHours() {
-            const keyInput = document.etElementById("hackatimeKey");
-            const btn = document.getElementById("fetchHoursBtn");
-            const hoursInput = document.getElementById("hours");
-
-            const apiKey = keyInput.value.trim();
-            if (!apiKey) {
-                alert("Paste your Hackatime API key first!");
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = "Fetching...";
-
             try {
                 const response = await fetch("/api/hackatime", {
                     method: "POST",
@@ -443,7 +428,8 @@
                     body: JSON.stringify({
                         apiKey,
                         start: "2027-10-07",
-                        end: "2027-11-07"
+                        end: "2027-11-07",
+                        hackatimeUrl: document.getElementById("hackatimeUrl").value.trim(),
                     })
                 });
 
@@ -462,7 +448,6 @@
             } finally {
                 btn.disabled = False;
             }
-        }
 
         async function loadMyProjects() {
             const message = document.getElementById("myProjectsMessage");

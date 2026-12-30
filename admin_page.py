@@ -295,7 +295,7 @@ ADMIN_PAGE = """<!doctype html>
                 main.appendChild(feedback);
             }
             const links = element("div", "project-links");
-            for (const [label, value] of [["Open demo", project.demoUrl], ["Source code", project.repoUrl]]) {
+            for (const [label, value] of [["Open demo", project.demoUrl], ["Source code", project.repoUrl]]), ["Hackatime", project.hackatimeUrl] {
                 const href = externalUrl(value);
                 if (!href) continue;
                 const link = element("a", "", label);

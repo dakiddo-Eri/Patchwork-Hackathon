@@ -262,6 +262,7 @@ class handler(BaseHTTPRequestHandler):
             "hours": ("hours", 40, False),
             "demoUrl": ("demo_url", 500, False),
             "repoUrl": ("repo_url", 500, True),
+            "hackatimeUrl": (data.get("hackatimeUrl") or "").strip()[:500],
             "status": ("status", 10, True),
             "reviewNote": ("review_note", 2000, False),
         }
