@@ -316,6 +316,13 @@
                         <div class="field">
                             <label for="projectHours">Hackatime hours (be acurate, we will still check it)</label>
                             <input id="projectHours" name="hours" type="text" maxlength="40" placeholder="e.g. 14h 22m">
+                            <label>
+                                Hackatime API Key (from yo hackatime)
+                                <div style="display: flex; gap: 8px;">
+                                    <input id="hackatimeKey" class="field" type="password" placeholder="Paste your Hackatime API key" style="flex: 1;">
+                                    <button id="fetchHoursBtn" class="btn" type="button" onclick="fetchHackatimeHours()">Fetch Hours :p</button>
+                                </div>
+                            </label>
                         </div>
                         <div class="field">
                             <label for="projectDemoUrl">Live demo URL</label>
@@ -415,6 +422,48 @@
             }
         }
 
+        async function fetchHackatimeHours() {
+            const keyInput = document.etElementById("hackatimeKey");
+            const btn = document.getElementById("fetchHoursBtn");
+            const hoursInput = document.getElementById("hours");
+
+            const apiKey = keyInput.value.trim();
+            if (!apiKey) {
+                alert("Paste your Hackatime API key first!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Fetching...";
+
+            try {
+                const response = await fetch("/api/hackatime", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        apiKey,
+                        start: "2027-10-07",
+                        end: "2027-11-07"
+                    })
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || "Failed to fetch Hacktime hours. Tell one of the orgs...");
+                }
+
+                if (hoursInput) {
+                    hoursInput.value = result.formattedTime;
+                }
+                btn.textContent = `Synced (${result.formattedTime})`;
+            } catch (err) {
+                alert(err.message);
+                btn.textContent = "Fetch hours";
+            } finally {
+                btn.disabled = False;
+            }
+        }
+
         async function loadMyProjects() {
             const message = document.getElementById("myProjectsMessage");
             const list = document.getElementById("myProjects");
@@ -470,7 +519,7 @@
                 });
             } catch (error) {
                 console.error("Couldn't load your submissions.", error);
-                message.textContent = error.message || "Couldn’t load your submissions. Please refresh and try again.";
+                message.textContent = "Couldn’t load your submissions. Please refresh and try again.";
             }
         }
 

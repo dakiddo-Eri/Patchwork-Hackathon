@@ -184,7 +184,7 @@ ADMIN_PAGE = """<!doctype html>
                     <label>Demo URL<input id="editDemo" class="field" type="url" maxlength="500"></label>
                     <label class="wide">Source code URL<input id="editRepo" class="field" type="url" maxlength="500" required></label>
                     <label class="wide">Description<textarea id="editDescription" class="field" maxlength="2000" required></textarea></label>
-                    <label class="wide">Reviewer note<textarea id="editReviewNote" class="field review-note-field" maxlength="2000" placeholder="What was strong, or what should be improved?"></textarea></label>
+                    <label class="wide">Reviewer note<textarea id="editReviewNote" class="field review-note-field" maxlength="2000" placeholder="I dunno, say whatever nice stuff u want to say"></textarea></label>
                 </div>
                 <p class="modal-hint">Optional. This note is visible to the submitter, but not on the public quilt.</p>
                 <p id="editError" class="notice" role="status" hidden></p>
