@@ -772,6 +772,55 @@
                 min-width: 0;
             }
         }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .faq-item {
+            background: var(--surface);
+            border: 2px solid var(--text);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+        }
+
+        .faq-item summary {
+            font-size: 1.08rem;
+            font-weight: 800;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-item summary::after {
+            content: "+";
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--hc-red);
+            line-height: 1;
+        }
+
+        .faq-item[open] summary::after {
+            content: "-";
+        }
+
+        .faq-item p {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px dashed var(--border);
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
     </style>
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -799,7 +848,7 @@
                 <a href="#quilt">Global Quilt</a>
                 <a href="#grand-patches">Grand Patches</a>
                 <a href="#schedule">Schedule</a>
-                <a href="#procedures">Organizer Procedures</a>
+                <a href="#faq">FAQ</a>
                 <a id="adminLink" href="/admin" hidden>
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
                     Reviewer
@@ -879,10 +928,10 @@
             <section id="grand-patches">
                 <div class="grand-box">
                     <div>
-                        <span class="grand-badge">Finals • Sacramento, California</span>
+                        <span class="grand-badge">Finals • Elk Grove, California</span>
                         <h2>The Grand Patches</h2>
                         <p>
-                            The <strong>top 5 project team pairs</strong> from around the world get flown out to <strong>Elk Grove, California</strong> for the Grand Patches—an invite-only follow-up hackathon where you'll level up your project or build something brand new. Also you get to meet, idk, Nguyen? Quilt will also be sewn together representing top projects into a blanket! Top project teams gets to pick what is put on that quilt. (Top projects are different than the top 5 project team pairs)
+                            The <strong>top 5 project team pairs</strong> from around the world get flown out to <strong>Elk Grove, California</strong> for the Grand Patches. Here, you will get to showcase your project to a lot of people! You will also be doing a demo of your project to people like top tech leaders, engineers, scouts, and maybe even some founders! Also you get to meet, idk, Nguyen? Quilt will also be sewn together representing top projects into a blanket! Top project teams gets to pick what is put on that quilt. (Top projects are different than the top 5 project team pairs)
                         </p>
                         <p style="margin-bottom: 0;">
                             Compete for the Top 10 Project showcase judged by guest Hack Clubbers, then demo your project live in front of top engineers, tech leaders, and founders.
@@ -925,7 +974,7 @@
                 });
                 map.addControl(new maplibregl.NavigationControl(), "top-right");
             
-                map.on("load", () => {
+
                     const mapLocations = [
                         {
                             city: "Elk Grove / Sacramento, CA",
@@ -986,7 +1035,6 @@
                         .setPopup(popup)
                         .addTo(map);
                     });
-                });
 
             locations.forEach(loc => {
             const popup = new maplibregl.Popup({ offset: 25 }).setHTML(`
@@ -1047,35 +1095,59 @@
                 </div>
             </section>
 
-            <!--organizer section-->
-            <section id="procedures">
+            <!--faq-->
+            <section id="faq">
                 <div class="section-head">
-                    <h2>Organizer Procedures &amp; Protocols</h2>
-                    <p>Required standards for City Organizers and event staff to keep every Patchwork location safe and secure.</p>
+                    <h2>Frequently Asked Questions</h2>
+                    <p>Everything ya need to know! (mostly) </p>
                 </div>
 
-                <div class="protocol-grid">
-                    <article class="protocol-card">
-                        <h3>Security &amp; Venue</h3>
-                        <ul>
-                            <li>Host in a safe, verified venue (a school or library first, rented space as a last resort).</li>
-                            <li>Gate the venue after check-in closes; require staff badges and daily-swapped participant wristbands. (Allow people in if they are only 5 to 10 minutes late.)</li>
-                            <li>Take an evening group photo on Day 1 to verify attendance and prevent fraud.</li>
-                            <li>Run a full security sweep at the end of both days, lock supplies, and secure lost &amp; found items.</li>
-                        </ul>
-                    </article>
+                <div class="faq-list">
+                    <details class="faq-item" open>
+                        <summary>Who can participate in Patchwork?</summary>
+                        <p>
+                            Patchwork is open 13-18 year olds!
+                        </p>
+                    </details>
 
-                    <article class="protocol-card">
-                        <h3>HCB &amp; Materials</h3>
-                        <ul>
-                            <li>All event funds run transparently through <strong>HCB</strong>.</li>
-                            <li>Spend strictly on approved event setup, food, and specified prizes unless cleared by the Lead Org (@dakiddosasu // Nguyen V. Ngo).</li>
-                            <li>Use existing venue AV/podiums or rent before buying gear. Also keep your speeches punchy and explain all rules clearly.</li>
-                            <li>Distribute swag and handouts only at the end of the day, unless a participant has a valid reason to leave early.</li>
-                        </ul>
-                    </article>
+                    <details class="faq-item">
+                        <summary>How much does it cost?</summary>
+                        <p>
+                            Nothing! Patchwork is completely free to attend! Free stuff are covered too! (cuz theyre free)
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>What is a "quilt scrap" / build requirement?</summary>
+                        <p>
+                            It is a physical scrap of quilt printed on with a unique constraint that you have to add to your project! You can build anything, it just has to have the constraint in the project. (e.g. use Github API, add art!,)
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>Do I need a team or coding experience?</summary>
+                        <p>
+                            Nopity Nope! You can come solo and find teamates during our team matching. We also run beginner workshops so you don't need any experence to start!
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>How do I qualify for The Grand Patches in Sacramento / Elk Grove, California?</summary>
+                        <p>
+                            All shipped projects are tracked via Hack Club Hackatime, stitched into the Live Global Quilt, and reviewed by our judging team. Top-scoring teams from around the world earn a spot fo fly out to California for The Grand Patches Finals!
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>What should I bring?</summary>
+                        <p>
+                            Bring a laptop, charger, any hardware you want to tinker with, and a big brain idea!!
+                        </p>
+                    </details>
                 </div>
             </section>
+
+
     </main>
 
     <footer>

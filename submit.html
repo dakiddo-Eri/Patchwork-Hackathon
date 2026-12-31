@@ -539,11 +539,11 @@
                 const response = await fetch("/api/auth?action=status", { cache: "no-store" });
                 const status = response.ok ? await response.json() : {};
                 if (!response.ok || !status.enabled) {
-                    showMessage(message, "Hack Club sign-in isn’t configured. Please contact the site owner.");
+                    showMessage(message, "Hack Club sign-in isn’t configured. Please contact the site owner. Notify one of you local organizers.");
                     return;
                 }
             } catch (error) {
-                showMessage(message, "Couldn’t reach the sign-in service. Please try again.");
+                showMessage(message, "Couldn’t reach the sign-in service. Please try again. If it still does not work, notify one of you local organizers.");
                 return;
             }
             window.location.assign("/api/auth?action=login&return_to=%2Fsubmit.html");
@@ -633,10 +633,10 @@
                 showMessage(submitMessage, "Your project was sent for review. Thanks for adding a patch!", true);
                 await loadMyProjects();
             } catch (error) {
-                showMessage(submitMessage, error.message || "Couldn’t submit your project. Please try again.");
+                showMessage(submitMessage, error.message || "Couldn’t submit your project. Please try again and notify one of the organizers at your local event.");
             } finally {
                 submitButton.disabled = false;
-                submitButton.lastChild.textContent = " Send for review";
+                submitButton.lastChild.textContent = " Send it away!";
             }
         });
 
