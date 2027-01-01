@@ -314,14 +314,11 @@
                             <span class="hint">Enter the requirement from your physical quilt patch.</span>
                         </div>
                         <div class="field">
-                            <label for="projectHours">Hackatime hours (be acurate, we will still check it)</label>
+                            <label for="projectHours">Hackatime hours (self-reported; reviewers may verify)</label>
                             <input id="projectHours" name="hours" type="text" maxlength="40" placeholder="e.g. 14h 22m">
-                            <label>
-                                Public Hackatime Project Link (Go to your Hackatime Project -> Press share on the top right corner -> Make it public -> Copy the link and paste it here!)
-                                <div style="display: flex; gap: 8px;">
-                                    <input id="hackatimeProfile" class="field" type="text" placeholder="https://hackclub.com" style="flex: 1;">
-                                </div>
-                            </label>
+                            <label for="hackatimeProfile">Public Hackatime project link</label>
+                            <input id="hackatimeProfile" name="hackatimeUrl" type="url" maxlength="500" placeholder="https://hackatime.hackclub.com/...">
+                            <span class="hint">Share your Hackatime project publicly, then paste its link here.</span>
                         </div>
                         <div class="field">
                             <label for="projectDemoUrl">Live demo URL</label>
@@ -420,34 +417,6 @@
                 showMessage(document.getElementById("authMessage"), "Sign-in didn’t complete. Please try again.");
             }
         }
-
-            try {
-                const response = await fetch("/api/hackatime", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        apiKey,
-                        start: "2027-10-07",
-                        end: "2027-11-07",
-                        hackatimeUrl: document.getElementById("hackatimeUrl").value.trim(),
-                    })
-                });
-
-                const result = await response.json();
-                if (!response.ok) {
-                    throw new Error(result.error || "Failed to fetch Hacktime hours. Tell one of the orgs...");
-                }
-
-                if (hoursInput) {
-                    hoursInput.value = result.formattedTime;
-                }
-                btn.textContent = `Synced (${result.formattedTime})`;
-            } catch (err) {
-                alert(err.message);
-                btn.textContent = "Fetch hours";
-            } finally {
-                btn.disabled = False;
-            }
 
         async function loadMyProjects() {
             const message = document.getElementById("myProjectsMessage");
@@ -610,6 +579,7 @@
                         city: formData.get("city").trim(),
                         requirement: formData.get("requirement").trim(),
                         hours: formData.get("hours").trim(),
+                        hackatimeUrl: formData.get("hackatimeUrl").trim(),
                         demoUrl: formData.get("demoUrl").trim(),
                         repoUrl: formData.get("repoUrl").trim(),
                         description: formData.get("description").trim(),

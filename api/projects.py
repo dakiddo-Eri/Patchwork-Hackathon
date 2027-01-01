@@ -311,7 +311,6 @@ class handler(BaseHTTPRequestHandler):
             "requirement": 200,
             "description": 2000,
             "repoUrl": 500,
-            "hackatime_url": 500,
         }
         values = {}
         for key, limit in required_fields.items():
@@ -324,7 +323,7 @@ class handler(BaseHTTPRequestHandler):
         hours = body.get("hours", "")
         demo_url = body.get("demoUrl", "")
         screenshot_data = body.get("screenshot")
-        hackatime_url = body.get["hackatimeUrl"]
+        hackatime_url = body.get("hackatimeUrl", "")
         if not isinstance(hours, str) or len(hours) > 40:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid hours value."})
             return
