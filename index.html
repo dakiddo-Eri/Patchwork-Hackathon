@@ -884,6 +884,28 @@
                 </a>
             </div>
 
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+                <input
+                    id="quiltSearchInput"
+                    type="text"
+                    placeholder="Search projects..."
+                    oninput="filterQuilt()"
+                    style="flex: 1; min-width: 220px; padding: 10px 14px; border: 2px solid var(--text); border-radius: 10px; font-size: 0.95rem; background: var(--surface);"
+                />
+                <select
+                    id="quiltCityFilter"
+                    onchange="filterQuilt()"
+                    style="padding: 10px 14px; border: 2px solid var(--text); border-radius: 10px; font-size: 0.95rem; font-weight: 700; background: var(--surface); cursor: pointer;"
+                >
+                    <option value="all">All Cities</option>
+                    <option value="Elk Grove">Elk Grove / Sacramento, CA</option>
+                    <option value="Carlsbad">Carlsbad, CA</option>
+                    <option value="Lucknow">Lucknow, India</option>
+                    <option value="Muscat">Muscat, Oman</option>
+                    <option value="Khobar">Khobar, Saudi Arabia</option>
+                </select>
+            </div>
+
             <div id="quiltGrid" class="quilt-grid" aria-label="Submitted projects quilt"></div>
             </section>
 
@@ -929,7 +951,7 @@
                     style: mapStyleUrl,
                     center: [-20, 25], // [longitude, latitude]
                     zoom: 1.6
-                });
+                }); //locations
                 map.addControl(new maplibregl.NavigationControl(), "top-right");
             
 
@@ -940,7 +962,8 @@
                             lat: 38.4088,
                             venue: "some place",
                             organizer: "Nguyen V. Ngo",
-                            status: "HQ ◦ Finals"
+                            status: "HQ ◦ Finals",
+                            scheduleUrl: "/schedule/elkgrove.html"
                         },
                         {
                             city: "Carlsbad, California",
@@ -981,10 +1004,11 @@
                         <div style="font-family: inherit; color: #1c1917; padding: 2px;">
                             <strong>${loc.city}</strong><br>
                             <span style="font-size: 0.85rem; color: #57534e; ">Venue: ${loc.venue}</span><br>
-                            <span style="font-size: 0.85rem; color: #5735e;">Org: ${loc.organizer}</span><br>
+                            <span style="font-size: 0.85rem; color: #57534e;">Org: ${loc.organizer}</span><br>
                             <span style="display:inline-block; margin-top:6px; font-size:0.75rem; font-weight:800; background:#f1c40f; padding:2px 8px; border-radius:6px;">
                                 ${loc.status}
                             </span>
+                            ${loc.scheduleUrl ? `<br><a href="${loc.scheduleUrl}" style="display:inline-block;margin-top:8px;font-weight:800;color:#ec3750;">View schedule</a>` : ""}
                         </div>
                     `);
 
@@ -1045,6 +1069,20 @@
                         <summary>What should I bring?</summary>
                         <p>
                             Bring a laptop, charger, any hardware you want to tinker with, and a big brain idea!!
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>I have more questions!</summary>
+                        <p>
+                            You can try to give a call at +1 (916) 822-2932 or shoot an email to dakiddoextra@gmail.com to contact the Lead Org!
+                        </p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>I want to host one at my city!</summary>
+                        <p>
+                            We definetly need more cities commited! Shoot an email to dakiddoextra@gmail.com and you will probably become an org for your city!
                         </p>
                     </details>
                 </div>
@@ -1132,10 +1170,23 @@
             document.getElementById("authModal").classList.add("open");
         }
 
-        function renderQuilt() {
+        function renderQuilt(projectList = projects) {
             const grid = document.getElementById("quiltGrid");
             grid.replaceChildren();
-            projects.forEach((patch, idx) => {
+            document.getElementById("quiltCount").textContent =
+                `${projectList.length} ${projectList.length === 1 ? "project" : "projects"} approved`;
+            if (!projectList.length) {
+                const message = createTextElement(
+                    "p",
+                    "",
+                    "No patches match that city or search yet! Try adjusting filters!"
+                );
+                message.style.fontWeight = "700";
+                message.style.padding = "12px";
+                grid.appendChild(message);
+                return;
+            }
+            projectList.forEach((patch, idx) => {
                 const tile = document.createElement("button");
                 tile.type = "button";
                 tile.className = "quilt-tile";
@@ -1167,8 +1218,6 @@
                 tile.addEventListener("click", () => inspectPatch(patch));
                 grid.appendChild(tile);
             });
-            document.getElementById("quiltCount").textContent =
-                `${projects.length} ${projects.length === 1 ? "project" : "projects"} approved`;
         }
 
         function inspectPatch(patch) {
@@ -1220,6 +1269,7 @@
                 projects = result.projects;
                 if (clearMessage) message.hidden = true;
                 renderQuilt();
+                applyCityFromUrl();
             } catch (error) {
                 console.error("Couldn't load approved projects.", error);
                 message.textContent = "The project quilt is temporarily unavailable. Please try again later.";
@@ -1338,6 +1388,36 @@
 
             window.location.assign("/api/auth?action=login");
         });
+
+        function filterQuilt() {
+            const query = (document.getElementById("quiltSearchInput")?.value || "").trim().toLowerCase();
+            const city = (document.getElementById("quiltCityFilter")?.value || "all").toLowerCase();
+
+            const filtered = projects.filter(p => {
+                const matchesCity = city === "all" || (p.city || "").toLowerCase().includes(city);
+                const matchesText =
+                    !query ||
+                    (p.title || "").toLowerCase().includes(query) ||
+                    (p.requirement || "").toLowerCase().includes(query) ||
+                    (p.city || "").toLowerCase().includes(query);
+                return matchesCity && matchesText;
+            });
+
+            renderQuilt(filtered);
+        }
+
+        function applyCityFromUrl() {
+            const city = new URLSearchParams(window.location.search).get("city");
+            if (!city) return;
+            const cityFilter = document.getElementById("quiltCityFilter");
+            const match = Array.from(cityFilter.options).find(
+                option => option.value !== "all" && city.toLowerCase().includes(option.value.toLowerCase())
+            );
+            if (match) {
+                cityFilter.value = match.value;
+                filterQuilt();
+            }
+        }
 
         handleAuthCallback();
         updateAccountButton();
